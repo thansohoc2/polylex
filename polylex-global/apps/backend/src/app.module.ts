@@ -19,6 +19,7 @@ import { QuickNoteModule } from './modules/quick-note/quick-note.module';
 import { PathsModule } from './modules/paths/paths.module';
 import { HealthModule } from './modules/health/health.module';
 import { UpdatesModule } from './modules/updates/updates.module';
+import { BillingModule } from './modules/billing/billing.module';
 
 @Module({
   imports: [
@@ -46,6 +47,7 @@ import { UpdatesModule } from './modules/updates/updates.module';
     PathsModule,
     HealthModule,
     UpdatesModule,
+    BillingModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

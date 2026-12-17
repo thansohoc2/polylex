@@ -23,6 +23,7 @@ import {
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser, AuthUser } from '../auth/decorators/current-user.decorator';
 import { SpeechToTextService } from './speech.service';
+import { EntitlementsService } from '../billing/entitlements.service';
 
 @ApiTags('vocabulary')
 @ApiBearerAuth()
@@ -32,6 +33,7 @@ export class VocabularyController {
   constructor(
     private readonly svc: VocabularyService,
     private readonly speechToTextService: SpeechToTextService,
+    private readonly entitlements: EntitlementsService,
   ) {}
 
   @Get()
@@ -73,7 +75,9 @@ export class VocabularyController {
     @CurrentUser() user: AuthUser,
     @Res() res: Response,
   ) {
-    const buffer = await this.svc.previewTts(dto.term, dto.languageCode, user.id);
+    const buffer = await this.entitlements.metered(user.id, 'tts_preview', () =>
+      this.svc.previewTts(dto.term, dto.languageCode, user.id),
+    );
     res.set({ 'Content-Type': 'audio/mpeg', 'Content-Length': String(buffer.length) });
     res.send(buffer);
   }
@@ -81,12 +85,14 @@ export class VocabularyController {
   @Post('speech-recognize')
   @ApiOperation({ summary: 'Transcribe recorded audio with Google STT and return pronunciation accuracy' })
   @HttpCode(HttpStatus.OK)
-  async recognizeSpeech(@Body() dto: SpeechRecognitionDto) {
-    return this.speechToTextService.transcribe(
-      dto.audioBase64,
-      dto.languageCode,
-      dto.targetText,
-      dto.audioMimeType,
+  async recognizeSpeech(@Body() dto: SpeechRecognitionDto, @CurrentUser() user: AuthUser) {
+    return this.entitlements.metered(user.id, 'speech_assessment', () =>
+      this.speechToTextService.transcribe(
+        dto.audioBase64,
+        dto.languageCode,
+        dto.targetText,
+        dto.audioMimeType,
+      ),
     );
   }
 
