@@ -60,12 +60,30 @@
     "appTagline": "{{appName}} · Học ngôn ngữ",
     "developedBy": "Phát triển bởi {{name}}",
     "faq": {
-      "addWord": { "question": "Làm thế nào để thêm từ mới?", "answer": "Nhấn nút + ở trang Từ vựng, nhập từ và có thể chọn làm giàu bằng AI để tự động điền định nghĩa và ví dụ." },
-      "review": { "question": "Hệ thống ôn tập hoạt động thế nào?", "answer": "{{appName}} dùng phương pháp lặp lại ngắt quãng. Từ sẽ xuất hiện lại sớm hơn nếu khó nhớ và muộn hơn nếu dễ nhớ." },
-      "language": { "question": "Làm thế nào để đổi ngôn ngữ mẹ đẻ?", "answer": "Mở Hồ sơ, chọn ngôn ngữ mẹ đẻ rồi lưu cài đặt." },
-      "deleteAccount": { "question": "Làm thế nào để xóa tài khoản?", "answer": "Mở Hồ sơ và chọn Xóa tài khoản để xóa vĩnh viễn tài khoản cùng dữ liệu." },
-      "socialLogin": { "question": "Không thể đăng nhập bằng Google hoặc Apple", "answer": "Hãy kiểm tra kết nối mạng. Trên iOS, bảo đảm Chuỗi khóa iCloud đã bật cho Đăng nhập bằng Apple. Liên hệ hỗ trợ nếu lỗi vẫn tiếp diễn." },
-      "offline": { "question": "Tôi có thể dùng PolyLex ngoại tuyến không?", "answer": "Một số nội dung đã lưu có thể dùng từ bộ nhớ đệm. Làm giàu bằng AI và âm thanh chuyển văn bản thành giọng nói cần kết nối mạng." }
+      "addWord": {
+        "question": "Làm thế nào để thêm từ mới?",
+        "answer": "Nhấn nút + ở trang Từ vựng, nhập từ và có thể chọn làm giàu bằng AI để tự động điền định nghĩa và ví dụ."
+      },
+      "review": {
+        "question": "Hệ thống ôn tập hoạt động thế nào?",
+        "answer": "{{appName}} dùng phương pháp lặp lại ngắt quãng. Từ sẽ xuất hiện lại sớm hơn nếu khó nhớ và muộn hơn nếu dễ nhớ."
+      },
+      "language": {
+        "question": "Làm thế nào để đổi ngôn ngữ mẹ đẻ?",
+        "answer": "Mở Hồ sơ, chọn ngôn ngữ mẹ đẻ rồi lưu cài đặt."
+      },
+      "deleteAccount": {
+        "question": "Làm thế nào để xóa tài khoản?",
+        "answer": "Mở Hồ sơ và chọn Xóa tài khoản để xóa vĩnh viễn tài khoản cùng dữ liệu."
+      },
+      "socialLogin": {
+        "question": "Không thể đăng nhập bằng Google hoặc Apple",
+        "answer": "Hãy kiểm tra kết nối mạng. Trên iOS, bảo đảm Chuỗi khóa iCloud đã bật cho Đăng nhập bằng Apple. Liên hệ hỗ trợ nếu lỗi vẫn tiếp diễn."
+      },
+      "offline": {
+        "question": "Tôi có thể dùng PolyLex ngoại tuyến không?",
+        "answer": "Một số nội dung đã lưu có thể dùng từ bộ nhớ đệm. Làm giàu bằng AI và âm thanh chuyển văn bản thành giọng nói cần kết nối mạng."
+      }
     }
   },
   "a11y": {
@@ -435,5 +453,47 @@
     "playAll": "▶ Phát tất cả",
     "stopAll": "⏹ Dừng",
     "backBtn": "← Quay lại"
+  },
+  "billing": {
+    "title": "Học không giới hạn với Pro",
+    "planTitle": "Gói của bạn",
+    "planMenu": "Gói & lượt dùng",
+    "limitReached": "Bạn đã dùng hết lượt {{feature}} miễn phí hôm nay",
+    "priceMonthly": "{{price}} / tháng",
+    "priceYearly": "hoặc {{price}} / năm (tiết kiệm hơn 45%)",
+    "benefits": {
+      "unlimitedAi": "Phân tích từ, câu ví dụ và mẹo ghi nhớ bằng AI không giới hạn",
+      "pronunciation": "Chấm phát âm từng âm, chỉ ra lỗi và cách sửa",
+      "paths": "Thêm lộ trình AI, hội thoại và truyện ngắn",
+      "support": "Ủng hộ một đội nhỏ độc lập phát triển PolyLex"
+    },
+    "storeComingSoon": "Mua Pro ngay trong app sẽ sớm có. Gói Pro mua trên web dùng được trên mọi thiết bị.",
+    "ctaGuest": "Tạo tài khoản miễn phí để tiếp tục",
+    "ctaUpgrade": "Nâng cấp Pro",
+    "ctaContact": "Liên hệ để nâng cấp",
+    "freeReminder": "Ôn tập và sổ từ vựng luôn miễn phí. Lượt dùng AI làm mới mỗi ngày.",
+    "currentPlan": "Gói hiện tại",
+    "tiers": {
+      "DEMO": "Khách",
+      "FREE": "Miễn phí",
+      "PRO": "Pro"
+    },
+    "renewsOn": "Hiệu lực đến {{date}}",
+    "lifetime": "Trọn đời",
+    "freeTagline": "Học cốt lõi miễn phí. Tính năng AI có lượt dùng mỗi ngày.",
+    "todayUsage": "Lượt AI hôm nay",
+    "resetsDaily": "Lượt dùng làm mới lúc 0 giờ theo múi giờ của bạn.",
+    "seePro": "Xem Pro có gì",
+    "loadFailed": "Không tải được thông tin gói. Vui lòng thử lại.",
+    "features": {
+      "ai_word_analysis": "phân tích từ",
+      "ai_context_sentence": "câu ví dụ AI",
+      "ai_memory_hint": "mẹo ghi nhớ",
+      "speech_assessment": "chấm phát âm",
+      "tts_preview": "nghe thử giọng đọc",
+      "quick_note": "ghi chú nhanh",
+      "path_generate": "tạo lộ trình mới"
+    },
+    "upgradeSupport": "Muốn dùng Pro? Gửi cho chúng tôi email tài khoản và gói bạn chọn, chúng tôi kích hoạt ngay khi xác nhận thanh toán."
   }
 }

@@ -60,12 +60,30 @@
     "appTagline": "{{appName}} · Language Learning",
     "developedBy": "Developed by {{name}}",
     "faq": {
-      "addWord": { "question": "How do I add a new vocabulary word?", "answer": "Tap the + button on the Vocabulary page, enter the word and optionally select an AI enrichment option to auto-fill the definition and example." },
-      "review": { "question": "How does the review system work?", "answer": "{{appName}} uses spaced repetition. Words return based on how well you recalled them last time — sooner if hard, later if easy." },
-      "language": { "question": "How do I change my native language?", "answer": "Open Profile, choose your native language, then save the setting." },
-      "deleteAccount": { "question": "How do I delete my account?", "answer": "Open Profile and select Delete Account to permanently remove your account and data." },
-      "socialLogin": { "question": "Google or Apple sign-in is not working", "answer": "Check your internet connection. On iOS, ensure iCloud Keychain is enabled for Sign in with Apple. Contact support if the issue persists." },
-      "offline": { "question": "Can I use PolyLex offline?", "answer": "Some saved content can be available from cache. AI enrichment and text-to-speech audio require an internet connection." }
+      "addWord": {
+        "question": "How do I add a new vocabulary word?",
+        "answer": "Tap the + button on the Vocabulary page, enter the word and optionally select an AI enrichment option to auto-fill the definition and example."
+      },
+      "review": {
+        "question": "How does the review system work?",
+        "answer": "{{appName}} uses spaced repetition. Words return based on how well you recalled them last time — sooner if hard, later if easy."
+      },
+      "language": {
+        "question": "How do I change my native language?",
+        "answer": "Open Profile, choose your native language, then save the setting."
+      },
+      "deleteAccount": {
+        "question": "How do I delete my account?",
+        "answer": "Open Profile and select Delete Account to permanently remove your account and data."
+      },
+      "socialLogin": {
+        "question": "Google or Apple sign-in is not working",
+        "answer": "Check your internet connection. On iOS, ensure iCloud Keychain is enabled for Sign in with Apple. Contact support if the issue persists."
+      },
+      "offline": {
+        "question": "Can I use PolyLex offline?",
+        "answer": "Some saved content can be available from cache. AI enrichment and text-to-speech audio require an internet connection."
+      }
     }
   },
   "a11y": {
@@ -435,5 +453,47 @@
     "playAll": "▶ Play All",
     "stopAll": "⏹ Stop",
     "backBtn": "← Back"
+  },
+  "billing": {
+    "title": "Learn without limits with Pro",
+    "planTitle": "Your plan",
+    "planMenu": "Plan & usage",
+    "limitReached": "You've used today's free {{feature}}",
+    "priceMonthly": "{{price}} / month",
+    "priceYearly": "or {{price}} / year (save over 45%)",
+    "benefits": {
+      "unlimitedAi": "Unlimited AI word analysis, example sentences and memory hints",
+      "pronunciation": "Sound-by-sound pronunciation scoring with tips for your mistakes",
+      "paths": "More AI learning paths, dialogues and stories",
+      "support": "Support a small independent team building PolyLex"
+    },
+    "storeComingSoon": "Pro purchases in the app are coming soon. A Pro plan bought on the web works on every device.",
+    "ctaGuest": "Create a free account to continue",
+    "ctaUpgrade": "Upgrade to Pro",
+    "ctaContact": "Contact us to upgrade",
+    "freeReminder": "Reviews and your word library stay free forever. Limits reset every day.",
+    "currentPlan": "Current plan",
+    "tiers": {
+      "DEMO": "Guest",
+      "FREE": "Free",
+      "PRO": "Pro"
+    },
+    "renewsOn": "Active until {{date}}",
+    "lifetime": "Lifetime access",
+    "freeTagline": "Core learning is free. AI features have a daily allowance.",
+    "todayUsage": "Today's AI allowance",
+    "resetsDaily": "Allowances reset at midnight in your timezone.",
+    "seePro": "See what Pro unlocks",
+    "loadFailed": "Couldn't load your plan. Please try again.",
+    "features": {
+      "ai_word_analysis": "word analyses",
+      "ai_context_sentence": "AI example sentences",
+      "ai_memory_hint": "memory hints",
+      "speech_assessment": "pronunciation checks",
+      "tts_preview": "voice previews",
+      "quick_note": "quick notes",
+      "path_generate": "new learning paths"
+    },
+    "upgradeSupport": "Want Pro? Send us your account email and preferred plan; we'll activate it as soon as payment is confirmed."
   }
 }

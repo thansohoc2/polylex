@@ -22,6 +22,9 @@ import WordAnalysisPage from '@/pages/WordAnalysisPage';
 import PrivacyPolicyPage from '@/pages/PrivacyPolicyPage';
 import SupportPage from '@/pages/SupportPage';
 import { QuickNoteProvider } from '@/contexts/QuickNoteContext';
+import PlanPage from '@/pages/PlanPage';
+import PaywallSheet from '@/components/billing/PaywallSheet';
+import { identify, track } from '@/lib/analytics';
 
 function RequireAuth() {
   const isAuthed = useAuthStore((s) => !!s.accessToken);
@@ -37,6 +40,7 @@ function ProtectedShell() {
   return (
     <QuickNoteProvider>
       <Outlet />
+      <PaywallSheet />
     </QuickNoteProvider>
   );
 }
@@ -46,6 +50,15 @@ export default function App() {
   useReviewReminder();
   const accessToken = useAuthStore((s) => s.accessToken);
   const setTokens = useAuthStore((s) => s.setTokens);
+  const userId = useAuthStore((s) => s.user?.id ?? null);
+
+  useEffect(() => {
+    identify(userId);
+  }, [userId]);
+
+  useEffect(() => {
+    track('app_opened');
+  }, []);
   const [isBootstrapping, setIsBootstrapping] = useState(true);
   // Wait for Zustand persist to rehydrate from localStorage before deciding
   // whether to issue a new demo session. Without this guard, the effect fires
@@ -136,6 +149,7 @@ export default function App() {
             <Route path="leaderboard" element={<LeaderboardPage />} />
             <Route path="quick-notes" element={<LibraryPage />} />
             <Route path="profile" element={<ProfilePage />} />
+            <Route path="plan" element={<PlanPage />} />
             <Route path="dialogue/:pathStageId" element={<DialoguePage />} />
             <Route path="videos" element={<VideosHubPage />} />
             <Route path="videos/:pathStageId" element={<VideosPage />} />

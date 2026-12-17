@@ -60,12 +60,30 @@
     "appTagline": "{{appName}} · Aprendizado de idiomas",
     "developedBy": "Desenvolvido por {{name}}",
     "faq": {
-      "addWord": { "question": "Como adiciono uma palavra nova?", "answer": "Toque no botão + da página de Vocabulário, digite a palavra e, se quiser, use o enriquecimento por IA para preencher definição e exemplo." },
-      "review": { "question": "Como funciona o sistema de revisão?", "answer": "O {{appName}} usa repetição espaçada. As palavras voltam mais cedo quando são difíceis e mais tarde quando são fáceis." },
-      "language": { "question": "Como altero meu idioma nativo?", "answer": "Abra o Perfil, escolha seu idioma nativo e salve a configuração." },
-      "deleteAccount": { "question": "Como excluo minha conta?", "answer": "Abra o Perfil e selecione Excluir conta para remover permanentemente sua conta e seus dados." },
-      "socialLogin": { "question": "O login com Google ou Apple não funciona", "answer": "Verifique sua conexão. No iOS, confirme que as Chaves do iCloud estão ativadas para Entrar com a Apple. Contate o suporte se o problema continuar." },
-      "offline": { "question": "Posso usar o PolyLex offline?", "answer": "Alguns conteúdos salvos podem estar disponíveis no cache. O enriquecimento por IA e o áudio de texto para fala precisam de internet." }
+      "addWord": {
+        "question": "Como adiciono uma palavra nova?",
+        "answer": "Toque no botão + da página de Vocabulário, digite a palavra e, se quiser, use o enriquecimento por IA para preencher definição e exemplo."
+      },
+      "review": {
+        "question": "Como funciona o sistema de revisão?",
+        "answer": "O {{appName}} usa repetição espaçada. As palavras voltam mais cedo quando são difíceis e mais tarde quando são fáceis."
+      },
+      "language": {
+        "question": "Como altero meu idioma nativo?",
+        "answer": "Abra o Perfil, escolha seu idioma nativo e salve a configuração."
+      },
+      "deleteAccount": {
+        "question": "Como excluo minha conta?",
+        "answer": "Abra o Perfil e selecione Excluir conta para remover permanentemente sua conta e seus dados."
+      },
+      "socialLogin": {
+        "question": "O login com Google ou Apple não funciona",
+        "answer": "Verifique sua conexão. No iOS, confirme que as Chaves do iCloud estão ativadas para Entrar com a Apple. Contate o suporte se o problema continuar."
+      },
+      "offline": {
+        "question": "Posso usar o PolyLex offline?",
+        "answer": "Alguns conteúdos salvos podem estar disponíveis no cache. O enriquecimento por IA e o áudio de texto para fala precisam de internet."
+      }
     }
   },
   "a11y": {
@@ -435,5 +453,47 @@
     "playAll": "▶ Reproduzir Tudo",
     "stopAll": "⏹ Parar",
     "backBtn": "← Voltar"
+  },
+  "billing": {
+    "title": "Aprenda sem limites com o Pro",
+    "planTitle": "Seu plano",
+    "planMenu": "Plano e uso",
+    "limitReached": "Você usou hoje todas as {{feature}} gratuitas",
+    "priceMonthly": "{{price}} / mês",
+    "priceYearly": "ou {{price}} / ano (economize mais de 45%)",
+    "benefits": {
+      "unlimitedAi": "Análises de palavras, frases de exemplo e dicas de memória com IA ilimitadas",
+      "pronunciation": "Avaliação de pronúncia som a som, com dicas para seus erros",
+      "paths": "Mais trilhas de IA, diálogos e histórias",
+      "support": "Apoie uma pequena equipe independente que cria o PolyLex"
+    },
+    "storeComingSoon": "Compras do Pro no app chegam em breve. Um plano Pro comprado na web funciona em todos os dispositivos.",
+    "ctaGuest": "Crie uma conta grátis para continuar",
+    "ctaUpgrade": "Assinar o Pro",
+    "ctaContact": "Fale conosco para assinar",
+    "freeReminder": "Revisões e sua biblioteca de palavras continuam grátis. Os limites renovam todo dia.",
+    "currentPlan": "Plano atual",
+    "tiers": {
+      "DEMO": "Visitante",
+      "FREE": "Grátis",
+      "PRO": "Pro"
+    },
+    "renewsOn": "Ativo até {{date}}",
+    "lifetime": "Acesso vitalício",
+    "freeTagline": "O aprendizado principal é grátis. Recursos de IA têm uma cota diária.",
+    "todayUsage": "Cota de IA de hoje",
+    "resetsDaily": "As cotas renovam à meia-noite no seu fuso horário.",
+    "seePro": "Ver o que o Pro libera",
+    "loadFailed": "Não foi possível carregar seu plano. Tente novamente.",
+    "features": {
+      "ai_word_analysis": "análises de palavras",
+      "ai_context_sentence": "frases de exemplo com IA",
+      "ai_memory_hint": "dicas de memória",
+      "speech_assessment": "avaliações de pronúncia",
+      "tts_preview": "prévias de voz",
+      "quick_note": "notas rápidas",
+      "path_generate": "novas trilhas"
+    },
+    "upgradeSupport": "Quer o Pro? Envie o e-mail da sua conta e o plano desejado; ativamos assim que o pagamento for confirmado."
   }
 }

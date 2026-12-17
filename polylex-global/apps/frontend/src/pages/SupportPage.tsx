@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ChevronLeft, Mail, MessageCircle, BookOpen, Shield } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -10,6 +10,8 @@ const FAQ_KEYS = ['addWord', 'review', 'language', 'deleteAccount', 'socialLogin
 export default function SupportPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
+  const isUpgrade = searchParams.get('topic') === 'upgrade';
 
   return (
     <div className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-ink-2)]">
@@ -26,6 +28,18 @@ export default function SupportPage() {
       </div>
 
       <main className="mx-auto max-w-3xl space-y-8 px-5 py-8 sm:px-8 sm:py-10">
+        {isUpgrade && (
+          <div className="rounded-[var(--radius-card)] border border-[var(--color-grape)] bg-[var(--color-grape-light)] p-4 text-sm text-[var(--color-ink)]">
+            <p className="font-semibold">💎 PolyLex Pro</p>
+            <p className="mt-1">{t('billing.upgradeSupport')}</p>
+            <a
+              className="mt-2 inline-block font-semibold text-[var(--color-grape)] underline"
+              href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('PolyLex Pro')}`}
+            >
+              {CONTACT_EMAIL}
+            </a>
+          </div>
+        )}
 
         {/* Hero */}
         <div className="text-center space-y-2">
