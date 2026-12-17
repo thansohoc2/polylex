@@ -7,6 +7,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiExcludeEndpoint } from '@nestjs/swagger';
+import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { RegisterDto, LoginDto, RefreshTokenDto, SocialLoginDto } from './dto/auth.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
@@ -18,6 +19,7 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @ApiOperation({ summary: 'Register a new user' })
   @HttpCode(HttpStatus.CREATED)
   register(@Body() dto: RegisterDto) {
@@ -25,6 +27,7 @@ export class AuthController {
   }
 
   @Post('login')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({ summary: 'Login with email and password' })
   @HttpCode(HttpStatus.OK)
   login(@Body() dto: LoginDto) {
@@ -32,6 +35,7 @@ export class AuthController {
   }
 
   @Post('refresh')
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @ApiOperation({ summary: 'Refresh access token' })
   @HttpCode(HttpStatus.OK)
   refresh(@Body() dto: RefreshTokenDto) {
@@ -48,6 +52,7 @@ export class AuthController {
   }
 
   @Post('social')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @ApiOperation({ summary: 'Login or register with social provider (Google / Apple / Facebook / Zalo)' })
   @HttpCode(HttpStatus.OK)
   socialLogin(@Body() dto: SocialLoginDto) {
@@ -55,6 +60,8 @@ export class AuthController {
   }
 
   @Post('demo')
+  // Each call creates a user row, so keep it tight: 5 guest sessions / hour / IP.
+  @Throttle({ default: { limit: 5, ttl: 3_600_000 } })
   @ApiOperation({ summary: 'Issue demo access token for unauthenticated sessions' })
   @HttpCode(HttpStatus.OK)
   issueDemoSession() {
@@ -68,6 +75,7 @@ export class AuthController {
    * https://ebms.store/api/v1/auth/apple/notifications
    */
   @Post('apple/notifications')
+  @SkipThrottle()
   @ApiExcludeEndpoint()
   @HttpCode(HttpStatus.OK)
   appleNotification(@Body('payload') payload: string) {

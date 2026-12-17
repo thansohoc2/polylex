@@ -106,7 +106,7 @@ export class PathsService {
       },
     });
 
-    if (todayCount >= 4) {
+    if (todayCount >= 3) {
       throw new ForbiddenException('You can only generate 3 learning paths per day');
     }
 

@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ScheduleModule } from '@nestjs/schedule';
 import { BullModule } from '@nestjs/bull';
 import { ConfigService } from '@nestjs/config';
@@ -22,6 +24,8 @@ import { UpdatesModule } from './modules/updates/updates.module';
   imports: [
     ConfigModule,
     ScheduleModule.forRoot(),
+    // Default: 120 requests / minute / client IP. Sensitive routes tighten this with @Throttle.
+    ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 120 }]),
     BullModule.forRootAsync({
       useFactory: (config: ConfigService) => ({
         redis: config.get<string>('REDIS_URL'),
@@ -43,5 +47,6 @@ import { UpdatesModule } from './modules/updates/updates.module';
     HealthModule,
     UpdatesModule,
   ],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

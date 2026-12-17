@@ -173,7 +173,7 @@ describe('AuthService', () => {
 
     expect(http.axiosRef.get).toHaveBeenCalledWith(
       'https://graph.zalo.me/v2.0/me?fields=id,name,picture,email',
-      { headers: { Authorization: 'Bearer zalo-valid-token-1234567890' } },
+      { headers: { access_token: 'zalo-valid-token-1234567890' } },
     );
     expect(result).toEqual({
       accessToken: 'zalo-access-token',
