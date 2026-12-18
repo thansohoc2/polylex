@@ -68,6 +68,7 @@ export async function mockApi(page: Page, options: { emptyReview?: boolean } = {
     else if (pathname.includes('/complete')) body = { nextStageUnlocked: false };
     else if (pathname === '/quick-notes' || pathname === '/vocabulary') body = [];
     else if (pathname === '/analytics/heatmap' || pathname === '/analytics/velocity') body = [];
+    else if (pathname === '/billing/referrals/me') body = { code: 'K7P2QRM', rewardDays: 7, invitedCount: 2, canRedeem: true, redeemedCode: false };
     else if (pathname === '/analytics/retention') body = { total: 20, passed: 16, retentionPercent: 80 };
 
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
