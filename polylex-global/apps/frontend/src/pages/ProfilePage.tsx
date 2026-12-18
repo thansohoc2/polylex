@@ -414,6 +414,7 @@ export default function ProfilePage() {
             {[
               { label: t('billing.planMenu'), icon: '💎', path: '/plan' },
               { label: t('invite.menu'), icon: '🎁', path: '/invite' },
+              { label: t('gym.menu'), icon: '🎧', path: '/pronunciation-gym' },
               { label: t('profile.libraryMenu'), icon: '📚', path: '/vocabulary' },
               { label: t('profile.analyticsMenu'), icon: '📊', path: '/analytics' },
               { label: t('profile.leaderboardMenu'), icon: '🏆', path: '/leaderboard' },

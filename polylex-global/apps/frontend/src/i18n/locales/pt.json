@@ -552,6 +552,32 @@
       "REFERRAL_REQUIRES_ACCOUNT": "Crie uma conta antes de usar um código.",
       "UNKNOWN": "Algo deu errado. Tente de novo."
     },
-    "registerBanner": "Você foi convidado! Cadastre-se e ganhe {{days}} dias de Pro grátis."
+    "registerBanner": "Você foi convidado! Cadastre-se e ganhe {{days}} dias de Pro grátis.",
+    "dashboardSub": "Ganhe Pro grátis"
+  },
+  "gym": {
+    "title": "Academia de pronúncia",
+    "menu": "Academia de pronúncia",
+    "menuSub": "Treine o ouvido",
+    "intro": "Ouça uma palavra e escolha qual foi. Treinar o ouvido para os sons do inglês que mais se confundem é o caminho mais rápido para pronunciá-los bem.",
+    "noVoice": "Este dispositivo não tem voz de leitura, então os exercícios não tocam áudio. Tente o Chrome ou o Safari.",
+    "startHere": "Comece aqui",
+    "weakest": "Seu som mais fraco",
+    "train": "Treinar 10 palavras",
+    "allSounds": "Todos os pares de sons",
+    "new": "Novo",
+    "whichWord": "Qual palavra você ouviu?",
+    "replay": "Ouvir de novo",
+    "replaySlow": "Ouvir devagar",
+    "right": "Correto! 🎯",
+    "wrong": "Era \"{{word}}\". Ouça as duas:",
+    "next": "Próxima",
+    "finish": "Ver resultado",
+    "resultGreat": "{{correct}}/{{total}}: seu ouvido já distingue esse par. Passe para outro.",
+    "resultOk": "{{correct}}/{{total}}: quase lá. Mais uma rodada e fica firme.",
+    "resultLow": "{{correct}}/{{total}}: por enquanto esses sons parecem iguais para você. Ouça cada par devagar e tente de novo.",
+    "howTo": "Como fazer o som",
+    "again": "Treinar de novo",
+    "otherSounds": "Outros sons"
   }
 }

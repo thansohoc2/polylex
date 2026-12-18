@@ -552,6 +552,32 @@
       "REFERRAL_REQUIRES_ACCOUNT": "Create an account first to use a code.",
       "UNKNOWN": "Something went wrong. Try again."
     },
-    "registerBanner": "You were invited! Sign up to get {{days}} days of Pro free."
+    "registerBanner": "You were invited! Sign up to get {{days}} days of Pro free.",
+    "dashboardSub": "Get Pro free"
+  },
+  "gym": {
+    "title": "Pronunciation gym",
+    "menu": "Pronunciation gym",
+    "menuSub": "Train your ear",
+    "intro": "Hear one word, pick which one it was. Training your ear on the English sounds Vietnamese speakers most often mix up is the fastest way to start saying them right.",
+    "noVoice": "This device has no speech voice, so the drills can't play audio. Try Chrome or Safari.",
+    "startHere": "Start here",
+    "weakest": "Your weakest sound",
+    "train": "Train 10 words",
+    "allSounds": "All sound pairs",
+    "new": "New",
+    "whichWord": "Which word did you hear?",
+    "replay": "Play again",
+    "replaySlow": "Play slowly",
+    "right": "Correct! 🎯",
+    "wrong": "It was \"{{word}}\". Listen to both:",
+    "next": "Next",
+    "finish": "See result",
+    "resultGreat": "{{correct}}/{{total}}: your ear has this one. Move on to another pair.",
+    "resultOk": "{{correct}}/{{total}}: getting there. One more round will lock it in.",
+    "resultLow": "{{correct}}/{{total}}: these two sound alike to you for now. Listen slowly to each pair, then try again.",
+    "howTo": "How to make the sound",
+    "again": "Train again",
+    "otherSounds": "Other sounds"
   }
 }

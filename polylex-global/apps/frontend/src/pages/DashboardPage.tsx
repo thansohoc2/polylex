@@ -96,6 +96,14 @@ export default function DashboardPage() {
       onClick: () => navigate('/review/quicknotes'),
     },
     {
+      key: 'gym',
+      icon: '🎧',
+      chip: 'var(--color-coral-soft)',
+      label: t('gym.menu'),
+      sub: t('gym.menuSub'),
+      onClick: () => navigate('/pronunciation-gym'),
+    },
+    {
       key: 'vocabulary',
       icon: '📚',
       chip: 'var(--color-info-soft)',
@@ -118,6 +126,14 @@ export default function DashboardPage() {
       label: t('profile.analyticsMenu'),
       sub: t('dashboard.analyticsShort'),
       onClick: () => navigate('/analytics'),
+    },
+    {
+      key: 'invite',
+      icon: '🎁',
+      chip: 'var(--color-grape-light)',
+      label: t('invite.menu'),
+      sub: t('invite.dashboardSub'),
+      onClick: () => navigate('/invite'),
     },
   ];
 
@@ -194,7 +210,7 @@ export default function DashboardPage() {
           <h3 className="mb-2 px-1 font-display font-bold text-[var(--color-ink)]">
             {t('dashboard.quickActions')}
           </h3>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
             {quickActions.map((action) => (
               <button
                 key={action.key}

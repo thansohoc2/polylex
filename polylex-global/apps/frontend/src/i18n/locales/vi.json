@@ -552,6 +552,32 @@
       "REFERRAL_REQUIRES_ACCOUNT": "Hãy tạo tài khoản trước khi dùng mã.",
       "UNKNOWN": "Có lỗi xảy ra. Thử lại nhé."
     },
-    "registerBanner": "Bạn được mời! Đăng ký để nhận {{days}} ngày Pro miễn phí."
+    "registerBanner": "Bạn được mời! Đăng ký để nhận {{days}} ngày Pro miễn phí.",
+    "dashboardSub": "Nhận Pro miễn phí"
+  },
+  "gym": {
+    "title": "Phòng gym phát âm",
+    "menu": "Gym phát âm",
+    "menuSub": "Luyện tai nghe",
+    "intro": "Nghe một từ rồi chọn đúng từ đó. Luyện tai phân biệt các âm tiếng Anh mà người Việt hay nhầm là cách nhanh nhất để bắt đầu nói đúng.",
+    "noVoice": "Thiết bị này không có giọng đọc nên không phát được âm thanh. Hãy thử Chrome hoặc Safari.",
+    "startHere": "Bắt đầu từ đây",
+    "weakest": "Âm bạn yếu nhất",
+    "train": "Luyện 10 từ",
+    "allSounds": "Tất cả cặp âm",
+    "new": "Mới",
+    "whichWord": "Bạn nghe thấy từ nào?",
+    "replay": "Nghe lại",
+    "replaySlow": "Nghe chậm",
+    "right": "Chính xác! 🎯",
+    "wrong": "Đó là \"{{word}}\". Nghe cả hai nhé:",
+    "next": "Tiếp",
+    "finish": "Xem kết quả",
+    "resultGreat": "{{correct}}/{{total}}: tai bạn đã phân biệt được cặp này. Chuyển sang cặp khác nhé.",
+    "resultOk": "{{correct}}/{{total}}: sắp được rồi. Thêm một lượt nữa là chắc.",
+    "resultLow": "{{correct}}/{{total}}: hai âm này hiện nghe còn giống nhau với bạn. Nghe chậm từng cặp rồi thử lại nhé.",
+    "howTo": "Cách phát âm",
+    "again": "Luyện lại",
+    "otherSounds": "Âm khác"
   }
 }
