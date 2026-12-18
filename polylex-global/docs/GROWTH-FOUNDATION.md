@@ -9,20 +9,25 @@ Tài liệu này mô tả những gì nhánh này thêm vào, việc **bắt bu�
    openssl rand -base64 48   # chạy 2 lần, mỗi secret một giá trị khác nhau
    ```
    Đổi xong thì mọi người dùng phải đăng nhập lại một lần. Backend in dòng `[Security] ...` lúc khởi động nếu vẫn còn dùng secret mẫu hoặc secret đã lộ.
-2. **Chạy migration** `20261218000000_add_billing_and_usage`. Migration chỉ thêm cột và bảng, không đụng dữ liệu cũ:
+2. **Chạy migration** `20261218000000_add_billing_and_usage` và `20261218010000_add_referrals`. Cả hai chỉ thêm cột và bảng, không đụng dữ liệu cũ:
    ```bash
    npm run migrate:deploy --workspace=apps/backend
    ```
-3. Nhánh này **chưa được push**. Push lên `main` sẽ tự deploy qua GitHub Actions.
+3. **Kiểm tra `GOOGLE_CLIENT_ID_WEB` trên server production** có đúng bằng client ID mà web dùng (`VITE_GOOGLE_CLIENT_ID_WEB`). Backend giờ từ chối token Google cấp cho app khác, nên nếu giá trị này sai hoặc trống thì đăng nhập Google trên web sẽ hỏng. Sau khi deploy, thử đăng nhập Google một lần.
+4. Nhánh này **chưa được push**. Push lên `main` sẽ tự deploy qua GitHub Actions.
 
 ## 2. Những gì đã thêm
 
 ### Bảo mật và chi phí
-- Rate limit toàn cục 120 request/phút/IP. Đăng nhập 10/phút, đăng ký 5/phút, phiên khách `/auth/demo` 5/giờ (mỗi lần gọi tạo một user).
+- Rate limit tính **theo người dùng** khi đã đăng nhập (120 request/phút), theo IP + email khi đăng nhập/đăng ký (10 và 5 lần/phút), cộng một ngưỡng chống flood rộng theo IP (1200/phút). Lý do: nhà mạng di động Việt Nam cho hàng nghìn thuê bao dùng chung một IP (CGNAT), nên giới hạn thuần theo IP sẽ chặn nhầm người thật. Phiên khách `/auth/demo` 30/giờ.
 - Thêm header bảo mật bằng `helmet`. `trust proxy` chỉ tin các hop nội bộ (nginx), để client không giả được IP.
 - Swagger tắt khi `NODE_ENV=production`, trừ khi đặt `SWAGGER_ENABLED=true`.
 - Sửa lỗi lệch một khi đếm: giới hạn tạo lộ trình cho phép 4 trong khi thông báo nói 3.
 - Sửa lỗi có sẵn: trang Phân tích từ báo lỗi 400 khi thiếu `cefrLevel` / `partOfSpeech`.
+- **Sửa lỗ hổng chiếm tài khoản có sẵn (nghiêm trọng):** khi đăng nhập Zalo, email do app gửi lên (`zaloProfile.email`, không được xác minh) được dùng để nối vào tài khoản có sẵn cùng email. Ai có một token Zalo hợp lệ bất kỳ đều có thể đăng nhập vào tài khoản của người khác chỉ bằng cách gửi email của họ. Giờ chỉ nối theo email khi nhà cung cấp xác nhận email đã được xác minh (Google, Apple). Tài khoản Zalo cũ vẫn đăng nhập bình thường vì được nhận diện qua Zalo ID.
+- **Sửa lỗi dùng token của app khác (có sẵn):** token Google (web), Apple và Facebook trước đây không được kiểm tra là cấp cho PolyLex. Giờ backend kiểm tra audience/app id. Apple dùng `APPLE_CLIENT_IDS` (mặc định là bundle id iOS và Services ID web hiện tại). Facebook cần `FACEBOOK_APP_ID`/`FACEBOOK_APP_SECRET`, nhưng app hiện không có nút Facebook nên không ảnh hưởng.
+- Email so sánh không phân biệt hoa thường: `An@Gmail.com` và `an@gmail.com` là một tài khoản.
+- Job dọn tài khoản khách (tùy chọn, mặc định **tắt**): mỗi ngày 3 giờ sáng xóa tài khoản khách cũ hơn 30 ngày và không ôn tập trong 30 ngày. Bật bằng `GUEST_CLEANUP_ENABLED=true`. Đây là xóa vĩnh viễn nên hãy bật có chủ đích.
 
 ### Gói Free/Pro và hạn mức theo ngày (backend)
 - `users.plan` (FREE/PRO), `plan_expires_at`, `plan_source`. Bảng `usage_counters` đếm lượt dùng theo ngày, tính theo múi giờ của người dùng.
@@ -61,9 +66,22 @@ Tài liệu này mô tả những gì nhánh này thêm vào, việc **bắt bu�
 - Web chuyển bản ghi âm WebM/MP4 sang WAV 16 kHz mono trước khi gửi.
 - Bài Shadowing tô màu từng âm theo điểm, kèm tối đa 2 mẹo sửa lỗi người Việt hay mắc (th, âm cuối, s/sh, z, v, r/l, nguyên âm) bằng en/vi/pt.
 
+### Mời bạn bè: cả hai được 7 ngày Pro
+- Mỗi tài khoản có mã mời 7 ký tự (bỏ các ký tự dễ nhầm như 0/O, 1/I/L). Trang `/invite` có nút chia sẻ (share sheet trên điện thoại) và sao chép link `.../register?ref=MÃ`.
+- Người được mời mở link thì thấy banner "Bạn được mời! Đăng ký để nhận 7 ngày Pro miễn phí". Mã được nhớ cho tới khi đăng ký, bằng email hoặc Google/Apple, rồi tự áp dụng.
+- Chống lạm dụng: chỉ tài khoản tạo trong 14 ngày gần đây mới dùng được mã, mỗi tài khoản chỉ một lần. Không tự mời chính mình, không mời chéo A↔B. Người mời nhận thưởng tối đa 10 lần mỗi 30 ngày. Khách không có mã. Có xử lý trường hợp hai request đồng thời.
+- Ngày Pro được cộng dồn và không bao giờ rút ngắn gói Pro trọn đời.
+- Lối vào: Hồ sơ, dashboard và paywall ("Hoặc mời bạn bè: cả hai cùng nhận 7 ngày Pro"). Paywall vì thế luôn có lối ra không mất tiền nhưng vẫn mang về người dùng mới.
+
+### Phòng gym phát âm
+- Trang `/pronunciation-gym`: 11 cặp âm tiếng Anh người Việt hay nhầm (/ɪ/–/iː/ ship–sheep, /θ/–/s/ think–sink, /ð/–/d/, /s/–/ʃ/, /l/–/r/, âm cuối cap–cab, /æ/–/e/, /v/–/b/, /z/–/s/, /tʃ/–/ʃ/, /ʊ/–/uː/).
+- Nghe một từ rồi chọn đúng từ. Mỗi lượt 10 từ, dùng hết các cặp rồi mới lặp. Chọn sai thì nghe chậm cả hai từ, kèm mẹo cách phát âm cho cả hai âm.
+- Điểm từng cặp lưu trên máy. Trang tự gợi ý cặp chưa luyện hoặc cặp yếu nhất.
+- Không tốn chi phí server vì dùng giọng đọc của thiết bị. Giọng đọc được gọi ngay trong cú chạm để iOS Safari cho phép phát.
+
 ### Đo lường (PostHog, tùy chọn)
 - Không cài SDK, không tự động ghi lại thao tác. Khi không có `VITE_POSTHOG_KEY` thì không gửi gì.
-- Các event: `app_opened`, `signup_completed`, `onboarding_completed`, `review_session_started/completed`, `quota_exceeded`, `paywall_viewed`, `upgrade_clicked`, `pronunciation_assessed`.
+- Các event: `app_opened`, `signup_completed`, `onboarding_completed`, `review_session_started/completed`, `quota_exceeded`, `paywall_viewed`, `upgrade_clicked`, `pronunciation_assessed`, `invite_shared`, `referral_redeemed`, `pronunciation_gym_round`.
 - Chỉ gửi id ẩn danh và thuộc tính có kiểu cố định. **Không** gửi nội dung từ vựng, email, tên hay token.
 
 ## 3. Biến môi trường mới
@@ -75,6 +93,8 @@ Backend (`apps/backend/.env`):
 | `REVENUECAT_WEBHOOK_AUTH` | Giá trị header Authorization đặt trong RevenueCat. Để trống thì webhook bị tắt. |
 | `SWAGGER_ENABLED` | Bật Swagger trên production (mặc định tắt). |
 | `AZURE_SPEECH_ENABLED`, `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | Bật chấm phát âm từng âm. Region gần Việt Nam: `southeastasia`. |
+| `APPLE_CLIENT_IDS` | Audience hợp lệ của Sign in with Apple, phân cách bằng dấu phẩy. Mặc định đã đúng với app hiện tại. |
+| `GUEST_CLEANUP_ENABLED`, `GUEST_RETENTION_DAYS` | Bật job xóa tài khoản khách không hoạt động (mặc định tắt, 30 ngày). |
 
 Frontend (biến build):
 
@@ -83,13 +103,17 @@ Frontend (biến build):
 | `VITE_PRO_CHECKOUT_URL` | Link thanh toán web. Để trống thì dùng luồng liên hệ và chuyển khoản. |
 | `VITE_PRO_PRICE_MONTHLY`, `VITE_PRO_PRICE_YEARLY` | Giá hiển thị (mặc định `79.000đ` / `499.000đ`). |
 | `VITE_POSTHOG_KEY`, `VITE_POSTHOG_HOST` | Bật đo lường. |
+| `VITE_PUBLIC_WEB_URL` | Domain dùng trong link mời. Mặc định là domain đang chạy, hoặc `https://ebms.store` trên app native. |
 
 ## 4. Đã kiểm tra
 
-- Backend: 63/63 test Jest. Có test cho hạn mức, hoàn lượt, webhook (trùng, sai thứ tự, hết hạn, hủy), bộ đọc kết quả Azure và luồng fallback sang Whisper.
-- Web: toàn bộ `npm run test:web` (lint, 49 unit test, type-check, build, i18n, design token) và 8 e2e Playwright trong CI.
+- Backend: 87/87 test Jest và type-check. Có test cho hạn mức, hoàn lượt, webhook (trùng, sai thứ tự, hết hạn, hủy), bộ đọc kết quả Azure, fallback sang Whisper, lỗ hổng Zalo, token Google của app khác, email hoa thường, khóa rate limit, job dọn khách và các luật của chương trình mời.
+- Web: toàn bộ `npm run test:web` (lint, 56 unit test, type-check, build, i18n 489 khóa, design token). Playwright: 8 e2e trong CI, cộng kiểm tra trợ năng (axe) cho `/invite` và `/pronunciation-gym`.
+- Chạy thật luồng mời: mở link mời, đăng ký trên giao diện di động, cả hai bên nhận đúng 7 ngày Pro. Các trường hợp tự mời, mã sai, dùng mã lần hai và khách đều bị từ chối đúng mã lỗi. Job dọn khách chỉ xóa đúng tài khoản khách cũ không hoạt động.
+- Chạy thật phòng gym: một lượt 10 từ, điểm được lưu và gợi ý chuyển sang cặp tiếp theo.
 - Chạy thật với Postgres và Redis local: migration áp dụng thành công, paywall bật lên khi hết lượt và bộ đếm không bị trừ quá, rate limit trả 429 từ lần đăng nhập thứ 11, Swagger trả 404 khi chạy production.
 - **Chưa kiểm tra với Azure thật** vì chưa có key. Định dạng phản hồi lấy theo tài liệu Azure và được kiểm bằng unit test; cần thử một lần với key thật.
+- **Chưa thử đăng nhập Google/Apple thật** sau khi thêm kiểm tra audience, vì cần tài khoản thật. Logic được kiểm bằng unit test. Xem mục 1, bước 3.
 - **Lưu ý khi chạy e2e local:** cổng 4173 đang bị container `web-app-1` của một dự án khác chiếm, khiến Playwright dùng nhầm server đó và báo lỗi giả. Tắt container đó, hoặc chạy e2e trên cổng khác.
 
 ## 5. Việc nên làm tiếp, xếp theo tác động
@@ -97,7 +121,8 @@ Frontend (biến build):
 1. **Thanh toán trong app mobile:** thêm `@revenuecat/purchases-capacitor`, đăng nhập RevenueCat với `appUserID = user.id`, tạo sản phẩm `polylex_pro_monthly` / `polylex_pro_yearly` trên App Store Connect và Google Play, rồi trỏ webhook về `/api/v1/billing/webhooks/revenuecat`. Phía backend đã sẵn sàng.
 2. **Thanh toán web cho Việt Nam:** Stripe Payment Link (thẻ quốc tế) và PayOS/VNPay/MoMo. Thêm một webhook tương tự RevenueCat, có thể dùng lại `BillingService.grantManually`.
 3. **Push notification từ server (FCM/APNs)** nhắc ôn đúng giờ. Đây là đòn bẩy giữ chân lớn nhất.
-4. **Bài cặp từ gần giống nhau (ship/sheep, think/sink, cat/cap)** tự gợi ý từ những âm bị chấm thấp.
+4. **Nối phòng gym với chấm phát âm:** khi Azure chấm một âm thấp (ví dụ /θ/), gợi ý ngay cặp tương ứng trong gym. Thêm bước "nói" vào gym, chấm bằng Azure.
 5. **Bộ từ luyện thi có biên tập** (IELTS, TOEIC, JLPT, HSK, TOPIK). Đây là nội dung người dùng sẵn sàng trả tiền và cũng là nguồn SEO.
 6. **Truyện ngắn chỉ dùng từ của chặng**, chữ sáng dần theo giọng đọc, kèm chấm đọc cả đoạn.
-7. Chương trình giới thiệu bạn bè (mời một người thì cả hai được 7 ngày Pro) và thẻ chia sẻ streak.
+7. Thẻ chia sẻ streak và kết quả gym (ảnh đẹp, kèm link mời). Đây là vòng lặp lan truyền tiếp theo, dựa trên chương trình mời đã có.
+8. Đo phễu bằng PostHog ngay khi có key: mở app → đăng ký → ôn tập đầu tiên → paywall → nâng cấp, và tỷ lệ mời → đăng ký. Quyết định giá và hạn mức dựa trên số liệu thật thay vì phỏng đoán.
