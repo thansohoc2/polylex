@@ -19,7 +19,7 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
-  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Throttle({ default: { limit: 5, ttl: 60_000 }, ip: { limit: 30, ttl: 60_000 } })
   @ApiOperation({ summary: 'Register a new user' })
   @HttpCode(HttpStatus.CREATED)
   register(@Body() dto: RegisterDto) {
@@ -27,7 +27,7 @@ export class AuthController {
   }
 
   @Post('login')
-  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Throttle({ default: { limit: 10, ttl: 60_000 }, ip: { limit: 60, ttl: 60_000 } })
   @ApiOperation({ summary: 'Login with email and password' })
   @HttpCode(HttpStatus.OK)
   login(@Body() dto: LoginDto) {
@@ -35,7 +35,9 @@ export class AuthController {
   }
 
   @Post('refresh')
-  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  // Refresh tokens are long random JWTs (not guessable) and many users can share
+  // one carrier IP, so this only needs a generous flood cap.
+  @Throttle({ default: { limit: 600, ttl: 60_000 } })
   @ApiOperation({ summary: 'Refresh access token' })
   @HttpCode(HttpStatus.OK)
   refresh(@Body() dto: RefreshTokenDto) {
@@ -52,7 +54,8 @@ export class AuthController {
   }
 
   @Post('social')
-  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  // Provider tokens are verified server-side; keep a flood cap that tolerates carrier NAT.
+  @Throttle({ default: { limit: 300, ttl: 60_000 } })
   @ApiOperation({ summary: 'Login or register with social provider (Google / Apple / Facebook / Zalo)' })
   @HttpCode(HttpStatus.OK)
   socialLogin(@Body() dto: SocialLoginDto) {
@@ -60,8 +63,9 @@ export class AuthController {
   }
 
   @Post('demo')
-  // Each call creates a user row, so keep it tight: 5 guest sessions / hour / IP.
-  @Throttle({ default: { limit: 5, ttl: 3_600_000 } })
+  // Each call creates a user row. 30/hour/IP leaves room for many new
+  // visitors behind one carrier IP; stale guests are purged by GuestCleanupScheduler.
+  @Throttle({ default: { limit: 30, ttl: 3_600_000 }, ip: { limit: 30, ttl: 3_600_000 } })
   @ApiOperation({ summary: 'Issue demo access token for unauthenticated sessions' })
   @HttpCode(HttpStatus.OK)
   issueDemoSession() {

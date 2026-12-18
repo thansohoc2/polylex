@@ -171,7 +171,9 @@ export class BillingService {
     grantedBy: string;
   }) {
     const user = await this.prisma.user.findFirst({
-      where: params.userId ? { id: params.userId } : { email: params.email?.toLowerCase() },
+      where: params.userId
+        ? { id: params.userId }
+        : { email: { equals: params.email?.trim() ?? '', mode: 'insensitive' } },
       select: { id: true, email: true, plan: true, planExpiresAt: true },
     });
     if (!user) throw new NotFoundException('User not found');
