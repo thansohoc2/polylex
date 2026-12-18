@@ -2,6 +2,7 @@ import {
   Injectable,
   Logger,
   OnModuleInit,
+  Optional,
   PayloadTooLargeException,
   ServiceUnavailableException,
 } from '@nestjs/common';
@@ -10,6 +11,8 @@ import axios from 'axios';
 import { SpeechClient } from '@google-cloud/speech';
 import { MAX_SPEECH_AUDIO_BYTES } from './speech.constants';
 import { getVoiceConfig } from './voice-map.constants';
+import { PronunciationService } from './pronunciation.service';
+import type { SpeechRecognitionResult } from '@polylex/shared-types';
 
 type GoogleAudioEncoding = 'WEBM_OPUS' | 'OGG_OPUS' | 'FLAC' | 'LINEAR16';
 
@@ -80,7 +83,10 @@ export class SpeechToTextService implements OnModuleInit {
   private readonly whisperEnabled: boolean;
   private readonly whisperUrl: string | null;
 
-  constructor(private readonly config: ConfigService) {
+  constructor(
+    private readonly config: ConfigService,
+    @Optional() private readonly pronunciation?: PronunciationService,
+  ) {
     this.googleEnabled = this.config.get<boolean>('GOOGLE_STT_ENABLED', false);
     this.whisperEnabled = this.config.get<boolean>('WHISPER_STT_ENABLED', false);
     const whisperUrl = this.config.get<string>('WHISPER_STT_URL', '').trim();
@@ -121,13 +127,26 @@ export class SpeechToTextService implements OnModuleInit {
     languageCode: string,
     targetText: string,
     audioMimeType?: string,
-  ): Promise<{ transcript: string; confidence: number; accuracyPercent: number }> {
+  ): Promise<SpeechRecognitionResult> {
     const content = stripDataUri(base64Audio);
     if (!content) {
       throw new Error('Empty audio payload');
     }
     if (Buffer.byteLength(content, 'base64') > MAX_SPEECH_AUDIO_BYTES) {
       throw new PayloadTooLargeException('Audio payload exceeds the 5 MiB limit');
+    }
+
+    // Sound-by-sound scoring when available; STT similarity is the fallback.
+    if (audioMimeType && this.pronunciation?.canAssess(audioMimeType)) {
+      const assessed = await this.pronunciation.assess(content, languageCode, targetText, audioMimeType);
+      if (assessed) {
+        return {
+          transcript: assessed.transcript,
+          confidence: assessed.confidence,
+          accuracyPercent: assessed.assessment.pronunciation,
+          assessment: assessed.assessment,
+        };
+      }
     }
 
     if (this.whisperEnabled && this.whisperUrl) {

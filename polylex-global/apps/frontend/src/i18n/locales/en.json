@@ -495,5 +495,33 @@
       "path_generate": "new learning paths"
     },
     "upgradeSupport": "Want Pro? Send us your account email and preferred plan; we'll activate it as soon as payment is confirmed."
+  },
+  "pronunciation": {
+    "missed": "missed",
+    "soundsOf": "Sounds of {{word}}",
+    "metrics": {
+      "accuracy": "Accuracy",
+      "fluency": "Fluency",
+      "completeness": "Completeness",
+      "prosody": "Intonation"
+    },
+    "tips": {
+      "thVoiceless": "Put the tip of your tongue lightly between your teeth and blow air out. No voice. Don't say 't' or 's' (think, not 'tink').",
+      "thVoiced": "Tongue between your teeth like 'th' in think, but turn your voice on so it buzzes (this, that). Don't say 'd' or 'z'.",
+      "sh": "Round your lips and push them forward, tongue pulled back. A long 'shhh', softer than 's' (she, ship).",
+      "zh": "Same mouth as 'sh' but with your voice on, like the middle of 'measure' or 'vision'.",
+      "ch": "Start with your tongue blocking the air, then release it into 'sh' quickly: 't' + 'sh' (church, cheap).",
+      "j": "Like 'ch' but with your voice on: 'd' + 'zh' (job, judge).",
+      "z": "Like 's' but let your voice buzz. Touch your throat: it should vibrate (zoo, is, was).",
+      "v": "Top teeth gently on your bottom lip and buzz. Don't use both lips like 'b' or skip it.",
+      "r": "Curl your tongue tip back without touching the roof of your mouth, lips slightly rounded. No tap or roll.",
+      "l": "Touch the ridge behind your top teeth with your tongue tip. At the end of a word keep the tongue up (feel, all).",
+      "ae": "Open your mouth wide and spread your lips, between 'e' and 'a' (cat, bad, man).",
+      "shortI": "Short and relaxed, lips not spread (ship, sit). Shorter and looser than 'ee'.",
+      "longI": "Spread your lips like a smile and hold the sound longer (sheep, seat).",
+      "shortU": "Short, lips loosely rounded (book, good). Shorter than 'oo' in food.",
+      "er": "Tongue pulled back and curled slightly, lips relaxed, hold it (bird, work, her).",
+      "finalConsonant": "Don't drop the last sound. Finish the word clearly: cat ends with 't', cap with 'p', cab with 'b'."
+    }
   }
 }

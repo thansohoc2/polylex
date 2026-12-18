@@ -495,5 +495,33 @@
       "path_generate": "tạo lộ trình mới"
     },
     "upgradeSupport": "Muốn dùng Pro? Gửi cho chúng tôi email tài khoản và gói bạn chọn, chúng tôi kích hoạt ngay khi xác nhận thanh toán."
+  },
+  "pronunciation": {
+    "missed": "bỏ sót",
+    "soundsOf": "Các âm của {{word}}",
+    "metrics": {
+      "accuracy": "Độ chuẩn",
+      "fluency": "Trôi chảy",
+      "completeness": "Đầy đủ",
+      "prosody": "Ngữ điệu"
+    },
+    "tips": {
+      "thVoiceless": "Đặt đầu lưỡi nhẹ giữa hai hàm răng rồi thổi hơi ra, không rung cổ họng. Đừng đọc thành 't' hay 's' (think, không phải 'tink').",
+      "thVoiced": "Lưỡi giữa hai hàm răng như âm 'th' trong think, nhưng rung cổ họng (this, that). Đừng đọc thành 'đ' hay 'd'.",
+      "sh": "Chu tròn môi đẩy ra trước, lưỡi lùi về sau, thổi 'sh' kéo dài, nhẹ hơn 's' (she, ship).",
+      "zh": "Khẩu hình như 'sh' nhưng rung cổ họng, như âm giữa của 'measure', 'vision'.",
+      "ch": "Lưỡi chặn hơi rồi bật ra thành 'sh' thật nhanh: 't' + 'sh' (church, cheap). Khác với 'ch' tiếng Việt.",
+      "j": "Như 'ch' nhưng rung cổ họng: 'd' + 'zh' (job, judge).",
+      "z": "Như 's' nhưng rung cổ họng. Đặt tay lên cổ sẽ thấy rung (zoo, is, was). Người Việt hay đọc thành 'd' hoặc 's'.",
+      "v": "Răng trên chạm nhẹ môi dưới rồi rung. Đừng mím hai môi như 'b' hay bỏ qua âm này.",
+      "r": "Cong đầu lưỡi về sau, không chạm vòm miệng, môi hơi tròn. Không rung lưỡi như 'r' tiếng Việt.",
+      "l": "Đầu lưỡi chạm nướu sau răng trên. Ở cuối từ vẫn giữ lưỡi chạm lên (feel, all), đừng nuốt mất.",
+      "ae": "Mở miệng rộng, kéo môi sang hai bên, âm nằm giữa 'e' và 'a' (cat, bad, man).",
+      "shortI": "Ngắn và thả lỏng, môi không kéo căng (ship, sit). Ngắn hơn 'i' dài.",
+      "longI": "Kéo môi như đang cười và giữ âm dài hơn (sheep, seat).",
+      "shortU": "Ngắn, môi tròn nhẹ (book, good). Ngắn hơn 'u' trong food.",
+      "er": "Lưỡi lùi và cong nhẹ, môi thả lỏng, giữ hơi (bird, work, her). Không đọc thành 'ơ' ngắn.",
+      "finalConsonant": "Đừng nuốt âm cuối, lỗi phổ biến nhất của người Việt. Kết thúc rõ: cat có 't', cap có 'p', cab có 'b'."
+    }
   }
 }

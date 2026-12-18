@@ -495,5 +495,33 @@
       "path_generate": "novas trilhas"
     },
     "upgradeSupport": "Quer o Pro? Envie o e-mail da sua conta e o plano desejado; ativamos assim que o pagamento for confirmado."
+  },
+  "pronunciation": {
+    "missed": "omitida",
+    "soundsOf": "Sons de {{word}}",
+    "metrics": {
+      "accuracy": "Precisão",
+      "fluency": "Fluência",
+      "completeness": "Completude",
+      "prosody": "Entonação"
+    },
+    "tips": {
+      "thVoiceless": "Coloque a ponta da língua levemente entre os dentes e sopre o ar, sem vibrar a garganta. Não diga 't' nem 's' (think).",
+      "thVoiced": "Língua entre os dentes como em think, mas com a voz vibrando (this, that). Não diga 'd' nem 'z'.",
+      "sh": "Arredonde e projete os lábios, língua para trás, um 'xxx' longo (she, ship).",
+      "zh": "Mesma boca do 'sh', mas com voz, como em 'measure' ou 'vision'.",
+      "ch": "Bloqueie o ar com a língua e solte rápido em 'sh': 't' + 'sh' (church, cheap).",
+      "j": "Como 'ch', mas com voz: 'd' + 'zh' (job, judge).",
+      "z": "Como 's', mas vibrando a garganta (zoo, is, was).",
+      "v": "Dentes de cima tocando de leve o lábio inferior, com vibração. Não use os dois lábios como 'b'.",
+      "r": "Curve a ponta da língua para trás sem tocar o céu da boca, lábios levemente arredondados. Sem vibrar.",
+      "l": "Ponta da língua atrás dos dentes de cima. No fim da palavra, mantenha a língua lá (feel, all), não vire 'u'.",
+      "ae": "Abra bem a boca e estique os lábios, entre 'é' e 'a' (cat, bad, man).",
+      "shortI": "Curto e relaxado, lábios soltos (ship, sit). Mais curto que o 'i' longo.",
+      "longI": "Estique os lábios como num sorriso e prolongue (sheep, seat).",
+      "shortU": "Curto, lábios levemente arredondados (book, good).",
+      "er": "Língua recuada e levemente curvada, lábios relaxados, sustente (bird, work, her).",
+      "finalConsonant": "Não engula o som final. Termine a palavra com clareza: cat termina em 't', cap em 'p', cab em 'b'."
+    }
   }
 }
