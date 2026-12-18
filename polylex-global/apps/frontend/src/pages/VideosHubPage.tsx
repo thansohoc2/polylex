@@ -120,7 +120,7 @@ export default function VideosHubPage() {
       <div className="grid items-start gap-6 px-4 py-2 pb-16 sm:px-6 md:grid-cols-2 lg:px-8 xl:grid-cols-3">
         {videos.map((video) => {
           const isExpanded = expandedVideoId === video.id;
-          const videoEmbedUrl = youtubeProxyUrl(video.youtubeVideoId);
+          const videoEmbedUrl = youtubeProxyUrl(video.youtubeVideoId, { autoplay: 1, unmuteLabel: t('videos.tapToUnmute') });
 
           return (
             <div
@@ -140,7 +140,8 @@ export default function VideosHubPage() {
                     title={video.title}
                     referrerPolicy="strict-origin-when-cross-origin"
                     frameBorder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                    allowFullScreen
                   />
                 </div>
               ) : (

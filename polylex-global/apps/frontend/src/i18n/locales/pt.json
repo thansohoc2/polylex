@@ -579,5 +579,8 @@
     "howTo": "Como fazer o som",
     "again": "Treinar de novo",
     "otherSounds": "Outros sons"
+  },
+  "videos": {
+    "tapToUnmute": "Toque para ativar o som"
   }
 }

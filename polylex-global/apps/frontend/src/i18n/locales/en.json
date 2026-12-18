@@ -579,5 +579,8 @@
     "howTo": "How to make the sound",
     "again": "Train again",
     "otherSounds": "Other sounds"
+  },
+  "videos": {
+    "tapToUnmute": "Tap to unmute"
   }
 }

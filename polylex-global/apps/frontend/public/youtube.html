@@ -19,6 +19,21 @@
       background: #000;
     }
 
+    #unmute {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      z-index: 2;
+      display: none;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.75);
+      color: #fff;
+      font: 600 14px/1 system-ui, -apple-system, sans-serif;
+      cursor: pointer;
+    }
+
     #player {
       position: absolute;
       top: 0;
@@ -34,6 +49,7 @@
     id="player"    allowfullscreen    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
     referrerpolicy="strict-origin-when-cross-origin"
   ></iframe>
+  <button id="unmute" type="button"></button>
 
   <script>
     (function() {
@@ -88,6 +104,57 @@
 
       // Set iframe src
       document.getElementById('player').src = embedUrl;
+
+      // Autoplay: one tap in the app should start the video. Browsers that
+      // refuse to autoplay with sound (mobile Safari, some Chrome cases) still
+      // allow muted playback, so fall back to that and offer a big unmute button.
+      if (autoplay === '1') {
+        const unmuteBtn = document.getElementById('unmute');
+        unmuteBtn.textContent = '🔇 ' + (urlParams.get('unmuteLabel') || 'Tap to unmute');
+
+        window.onYouTubeIframeAPIReady = function () {
+          let player;
+          let fallbackTimer;
+          const PLAYING = 1;
+          const BUFFERING = 3;
+
+          const isPlaying = function () {
+            const state = player.getPlayerState();
+            return state === PLAYING || state === BUFFERING;
+          };
+
+          unmuteBtn.addEventListener('click', function () {
+            player.unMute();
+            player.setVolume(100);
+            if (!isPlaying()) player.playVideo();
+            unmuteBtn.style.display = 'none';
+          });
+
+          player = new YT.Player('player', {
+            events: {
+              onReady: function () {
+                player.playVideo();
+                fallbackTimer = setTimeout(function () {
+                  if (isPlaying()) return;
+                  player.mute();
+                  player.playVideo();
+                  unmuteBtn.style.display = 'block';
+                }, 1200);
+              },
+              onStateChange: function (event) {
+                if (event.data === PLAYING && !player.isMuted()) {
+                  clearTimeout(fallbackTimer);
+                  unmuteBtn.style.display = 'none';
+                }
+              },
+            },
+          });
+        };
+
+        const api = document.createElement('script');
+        api.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(api);
+      }
     })();
   </script>
 </body>
