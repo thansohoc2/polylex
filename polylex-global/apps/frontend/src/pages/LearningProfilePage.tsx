@@ -119,9 +119,12 @@ export default function LearningProfilePage() {
         </section>
 
         <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Stat label={t('personalize.stats.accuracy')} value={overall ? `${Math.round(overall.accuracy * 100)}%` : '–'} />
+          <Stat
+            label={t('personalize.stats.accuracyDays', { days: signals.retention.windowDays ?? 90 })}
+            value={overall ? `${Math.round(overall.accuracy * 100)}%` : '–'}
+          />
           <Stat label={t('personalize.stats.activeDays')} value={`${signals.activity.activeDaysLast30}/30`} />
-          <Stat label={t('personalize.stats.streak')} value={String(signals.activity.currentStreak)} />
+          <Stat label={t('personalize.stats.due')} value={String(signals.vocabulary.dueNow ?? 0)} />
           <Stat label={t('personalize.stats.words')} value={String(signals.vocabulary.total)} />
         </section>
 

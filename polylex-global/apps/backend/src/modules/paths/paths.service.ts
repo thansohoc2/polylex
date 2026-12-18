@@ -55,11 +55,35 @@ export function filterGeneratedPathVocabulary(
         const levelIndex = CEFR_LEVELS.indexOf(word.cefrLevel ?? '');
         const isAllowedLevel =
           review.has(normalizedTerm) || (levelIndex >= minimumIndex && levelIndex <= maximumIndex);
-        if (!normalizedTerm || excluded.has(normalizedTerm) || !isAllowedLevel) return false;
+        if (!normalizedTerm || isMalformedTerm(word.term) || excluded.has(normalizedTerm) || !isAllowedLevel) return false;
         excluded.add(normalizedTerm);
         return true;
       }),
     })),
+  };
+}
+
+/** Terms the AI numbered or tagged to dodge the no-repeat rule, e.g. "advocate_v2", "plan (2)". */
+export function isMalformedTerm(term: string): boolean {
+  return /_|\(\d+\)\s*$|\d\s*$/.test(term.trim());
+}
+
+/**
+ * Caps each stage at the planned size. The AI is asked for the full size so
+ * that words dropped by the filter still leave a full stage; when fewer are
+ * dropped, the newest words (the end of the list) go first, recycled words stay.
+ */
+export function capStageSizes(path: GeneratedPath, maxPerStage: number, reviewTerms: string[] = []): GeneratedPath {
+  const review = new Set(reviewTerms.map(normalizeTerm));
+  return {
+    ...path,
+    stages: path.stages.map((stage) => {
+      const vocab = [...stage.vocab];
+      for (let i = vocab.length - 1; i >= 0 && vocab.length > maxPerStage; i--) {
+        if (!review.has(normalizeTerm(vocab[i].term))) vocab.splice(i, 1);
+      }
+      return { ...stage, vocab };
+    }),
   };
 }
 
@@ -205,13 +229,16 @@ export class PathsService {
         where: { languageId: targetLang.id, cefrLevel: { in: [...easierCefrLevels] } },
         select: { term: true },
       }),
+      // Every word already in the learner's deck, mastered or still being learned: a new path
+      // should bring new words. Weak ones come back on purpose, as review words.
       this.prisma.userVocabulary.findMany({
-        where: { userId, memoryStrength: { gte: 1 }, vocabularyBase: { languageId: targetLang.id } },
+        where: { userId, vocabularyBase: { languageId: targetLang.id } },
         orderBy: { lastReviewedAt: 'desc' },
         select: { vocabularyBase: { select: { term: true } } },
       }),
     ]);
     const knownTerms = knownVocabulary.map((v) => v.vocabularyBase.term);
+    const reviewSet = new Set(plan.reviewTerms.map(normalizeTerm));
     // Every excluded word is enforced after generation; the prompt only lists
     // the learner's own known words (capped) so it stays small as the shared
     // vocabulary grows. The level rule covers the easier shared words.
@@ -225,19 +252,29 @@ export class PathsService {
       dto.targetCefrLevel,
       {
         currentCefrLevel: minimumCefrLevel,
-        excludedTerms: knownTerms.slice(0, 300),
+        // Review words are asked for by name, so they must not also be on the "do not use" list.
+        excludedTerms: knownTerms.filter((t) => !reviewSet.has(normalizeTerm(t))).slice(0, 300),
         wordsPerStage: plan.wordsPerStage,
         stageCount: plan.stageCount,
         reviewTerms: plan.reviewTerms,
-        interestTopics: insight?.interestTopics,
-        guidance: [...plan.promptHints, ...(insight?.pathGuidance ?? [])],
+        // Interests only come from words the learner added; the rules decide everything else.
+        interestTopics: plan.reasons.some((r) => r.code === 'own_interests') ? insight?.interestTopics : undefined,
+        guidance: plan.promptHints,
       },
     );
-    const aiResult = spreadReviewWords(
-      filterGeneratedPathVocabulary(generatedPath, excludedTerms, minimumCefrLevel, dto.targetCefrLevel, plan.reviewTerms),
+    const aiResult = capStageSizes(
+      spreadReviewWords(
+        filterGeneratedPathVocabulary(generatedPath, excludedTerms, minimumCefrLevel, dto.targetCefrLevel, plan.reviewTerms),
+        plan.reviewTerms,
+      ),
+      plan.wordsPerStage[1],
       plan.reviewTerms,
     );
 
+    this.logger.log(
+      `Path words per stage: asked ${plan.wordsPerStage.join('-')} x ${plan.stageCount.join('-')} stages, ` +
+        `AI gave [${generatedPath.stages.map((st) => st.vocab.length).join(',')}], kept [${aiResult.stages.map((st) => st.vocab.length).join(',')}]`,
+    );
     const includedTerms = new Set(aiResult.stages.flatMap((s) => s.vocab.map((v) => normalizeTerm(v.term))));
     const recycled = plan.reviewTerms.filter((t) => includedTerms.has(normalizeTerm(t)));
     const personalization: PathPersonalization = {

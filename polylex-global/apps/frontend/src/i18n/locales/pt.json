@@ -657,10 +657,10 @@
     "loadFailed": "Não foi possível carregar seu perfil de aprendizagem",
     "noPath": "Crie seu primeiro roteiro e estude alguns dias. Depois a IA vai entender como você aprende para que os próximos roteiros combinem com você.",
     "stats": {
-      "accuracy": "Palavras lembradas",
       "activeDays": "Dias de estudo (30 dias)",
-      "streak": "Sequência",
-      "words": "Palavras no baralho"
+      "words": "Palavras no baralho",
+      "accuracyDays": "Lembradas (últimos {{days}} dias)",
+      "due": "Palavras esperando revisão"
     },
     "strengths": "Pontos fortes",
     "focus": "Foque em",
@@ -696,12 +696,14 @@
       "smaller_stages": "Menos palavras por etapa (você lembra {{accuracy}}%), para fixar cada parte.",
       "bigger_stages": "Você lembra bem ({{accuracy}}%) e estuda com regularidade, então cada etapa tem mais palavras.",
       "fewer_stages": "Um roteiro mais curto, no seu ritmo.",
-      "recycle_weak_words": "{{count}} palavras que você sempre esquece voltam, com novas frases de exemplo:",
-      "own_interests": "As frases de exemplo tocam em temas do seu interesse, com base em {{count}} palavras que você mesmo adicionou.",
+      "recycle_weak_words": "{{count}} palavras que você sempre esquece voltam neste roteiro:",
+      "own_interests": "O roteiro dá preferência aos temas do seu interesse, com base em {{count}} palavras que você mesmo adicionou.",
       "weak_listening": "Reconhecer palavras de ouvido é difícil para você ({{accuracy}}%): palavras de som parecido ficam em etapas diferentes.",
       "weak_spelling": "Digitar palavras de memória é difícil para você ({{accuracy}}%): palavras mais fáceis de escrever têm preferência.",
       "weak_part_of_speech": "{{pos}} são mais difíceis de lembrar ({{accuracy}}%), então cada um ganha um exemplo do uso mais comum.",
-      "returning_after_break": "Bem-vindo de volta depois de {{days}} dias! A primeira etapa é um aquecimento leve."
+      "returning_after_break": "Bem-vindo de volta depois de {{days}} dias! A primeira etapa é um aquecimento leve.",
+      "recent_progress": "Você está melhorando: {{now}}% lembradas nos últimos {{days}} dias (antes {{before}}%), então este roteiro se baseia nos seus resultados mais recentes.",
+      "review_backlog": "Você tem {{count}} palavras esperando revisão, então cada etapa tem menos palavras novas. Revisar parte delas antes vai ajudar você a lembrar por mais tempo."
     }
   }
 }

@@ -15,6 +15,8 @@ const ICONS: Record<ReasonCode, string> = {
   weak_spelling: '✍️',
   weak_part_of_speech: '🔤',
   returning_after_break: '👋',
+  recent_progress: '🌟',
+  review_backlog: '📥',
 };
 
 /** The reasons a path was fitted to the learner, one line each. */

@@ -657,10 +657,10 @@
     "loadFailed": "Không tải được hồ sơ học tập",
     "noPath": "Tạo lộ trình đầu tiên và học vài ngày, AI sẽ phân tích cách bạn học để các lộ trình sau vừa với bạn.",
     "stats": {
-      "accuracy": "Tỉ lệ nhớ từ",
       "activeDays": "Ngày học (30 ngày)",
-      "streak": "Chuỗi ngày",
-      "words": "Từ trong bộ ôn"
+      "words": "Từ trong bộ ôn",
+      "accuracyDays": "Tỉ lệ nhớ ({{days}} ngày gần đây)",
+      "due": "Từ đang chờ ôn"
     },
     "strengths": "Điểm mạnh",
     "focus": "Nên tập trung",
@@ -696,12 +696,14 @@
       "smaller_stages": "Mỗi chặng ít từ hơn (bạn đang nhớ {{accuracy}}%), để học chắc từng phần.",
       "bigger_stages": "Bạn nhớ tốt ({{accuracy}}%) và học đều, nên mỗi chặng nhiều từ hơn.",
       "fewer_stages": "Lộ trình ngắn hơn, vừa với nhịp học của bạn.",
-      "recycle_weak_words": "{{count}} từ bạn hay quên được đưa lại vào, với câu ví dụ mới:",
-      "own_interests": "Câu ví dụ gắn với những chủ đề bạn quan tâm, dựa trên {{count}} từ bạn tự thêm.",
+      "recycle_weak_words": "{{count}} từ bạn hay quên được đưa lại vào lộ trình:",
+      "own_interests": "Lộ trình ưu tiên những chủ đề bạn quan tâm, dựa trên {{count}} từ bạn tự thêm.",
       "weak_listening": "Bạn nghe nhận ra từ còn khó ({{accuracy}}%): các từ nghe giống nhau được tách ra các chặng khác nhau.",
       "weak_spelling": "Tự gõ từ còn khó với bạn ({{accuracy}}%): ưu tiên từ có cách viết dễ nhớ.",
       "weak_part_of_speech": "{{pos}} khó nhớ hơn với bạn ({{accuracy}}%), nên mỗi từ loại này đều có câu ví dụ theo cách dùng phổ biến.",
-      "returning_after_break": "Chào mừng bạn trở lại sau {{days}} ngày! Chặng đầu là chặng khởi động nhẹ nhàng."
+      "returning_after_break": "Chào mừng bạn trở lại sau {{days}} ngày! Chặng đầu là chặng khởi động nhẹ nhàng.",
+      "recent_progress": "Bạn đang tiến bộ rõ: {{days}} ngày gần đây nhớ {{now}}% (trước đó {{before}}%), nên lộ trình dựa trên kết quả mới nhất.",
+      "review_backlog": "Bạn đang có {{count}} từ chờ ôn, nên mỗi chặng ít từ mới hơn. Ôn bớt các từ đó trước sẽ giúp bạn nhớ lâu hơn."
     }
   }
 }

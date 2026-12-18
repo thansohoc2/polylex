@@ -260,24 +260,37 @@ export class VocabularyService {
       // so we use findFirst + create/update instead of upsert.
       const existing = await this.prisma.vocabularyBase.findFirst({
         where: { term: item.term, languageId, organizationId: null },
-        select: { id: true, term: true, audioUrl: true },
+        select: {
+          id: true,
+          term: true,
+          audioUrl: true,
+          phonetic: true,
+          phoneticRomaji: true,
+          cefrLevel: true,
+          partOfSpeech: true,
+          exampleSentence: true,
+        },
       });
 
       let vocab: { id: string; term: string };
       const existingAudioUrl = existing?.audioUrl ?? null;
 
       if (existing) {
-        vocab = await this.prisma.vocabularyBase.update({
-          where: { id: existing.id },
-          data: {
-            ...(item.phonetic ? { phonetic: item.phonetic } : {}),
-            ...(item.phoneticRomaji ? { phoneticRomaji: item.phoneticRomaji } : {}),
-            ...(item.cefrLevel ? { cefrLevel: item.cefrLevel } : {}),
-            ...(item.partOfSpeech ? { partOfSpeech: item.partOfSpeech } : {}),
-            ...(item.exampleSentence ? { exampleSentence: item.exampleSentence } : {}),
-          },
-          select: { id: true, term: true },
-        });
+        // Shared words belong to every learner: only fill in what is missing.
+        // Overwriting would let one learner's path (its personal example
+        // sentence, the AI's guess at the level this time) change the word
+        // for everyone, and make levels drift from one path to the next.
+        const missing = {
+          ...(item.phonetic && !existing.phonetic ? { phonetic: item.phonetic } : {}),
+          ...(item.phoneticRomaji && !existing.phoneticRomaji ? { phoneticRomaji: item.phoneticRomaji } : {}),
+          ...(item.cefrLevel && !existing.cefrLevel ? { cefrLevel: item.cefrLevel } : {}),
+          ...(item.partOfSpeech && !existing.partOfSpeech ? { partOfSpeech: item.partOfSpeech } : {}),
+          ...(item.exampleSentence && !existing.exampleSentence ? { exampleSentence: item.exampleSentence } : {}),
+        };
+        vocab =
+          Object.keys(missing).length > 0
+            ? await this.prisma.vocabularyBase.update({ where: { id: existing.id }, data: missing, select: { id: true, term: true } })
+            : { id: existing.id, term: existing.term };
       } else {
         vocab = await this.prisma.vocabularyBase.create({
           data: {
@@ -306,9 +319,8 @@ export class VocabularyService {
           targetLanguageId: nativeLanguageId,
           translation: item.translation,
         },
-        update: {
-          translation: item.translation,
-        },
+        // Keep an existing translation for the same reason.
+        update: {},
       });
 
       // Dispatch TTS job if no existing audio

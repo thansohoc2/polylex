@@ -657,10 +657,10 @@
     "loadFailed": "Couldn't load your learning profile",
     "noPath": "Create your first path and study for a few days. The AI will then read how you learn so your next paths fit you.",
     "stats": {
-      "accuracy": "Words remembered",
       "activeDays": "Study days (30 days)",
-      "streak": "Day streak",
-      "words": "Words in your deck"
+      "words": "Words in your deck",
+      "accuracyDays": "Remembered (last {{days}} days)",
+      "due": "Words waiting for review"
     },
     "strengths": "Strengths",
     "focus": "Focus on",
@@ -696,12 +696,14 @@
       "smaller_stages": "Fewer words per stage (you remember {{accuracy}}%), so each part sticks.",
       "bigger_stages": "You remember well ({{accuracy}}%) and study regularly, so each stage has more words.",
       "fewer_stages": "A shorter path that suits your pace.",
-      "recycle_weak_words": "{{count}} words you keep forgetting are back, with new example sentences:",
-      "own_interests": "Example sentences touch on topics you care about, based on {{count}} words you added yourself.",
+      "recycle_weak_words": "{{count}} words you keep forgetting are back in this path:",
+      "own_interests": "The path leans towards topics you care about, based on {{count}} words you added yourself.",
       "weak_listening": "Recognising words by ear is hard for you ({{accuracy}}%): words that sound alike go in different stages.",
       "weak_spelling": "Typing words from memory is hard for you ({{accuracy}}%): words that are easier to spell are preferred.",
       "weak_part_of_speech": "{{pos}} are harder for you to remember ({{accuracy}}%), so each gets an example of its most common use.",
-      "returning_after_break": "Welcome back after {{days}} days! The first stage is a gentle warm-up."
+      "returning_after_break": "Welcome back after {{days}} days! The first stage is a gentle warm-up.",
+      "recent_progress": "You're clearly improving: {{now}}% remembered in the last {{days}} days (up from {{before}}%), so this path is based on your latest results.",
+      "review_backlog": "You have {{count}} words waiting for review, so each stage has fewer new words. Clearing some of them first will help you remember for longer."
     }
   }
 }

@@ -14,7 +14,9 @@ export type ReasonCode =
   | 'weak_listening'
   | 'weak_spelling'
   | 'weak_part_of_speech'
-  | 'returning_after_break';
+  | 'returning_after_break'
+  | 'recent_progress'
+  | 'review_backlog';
 
 export interface PlanReason {
   code: ReasonCode;
@@ -37,14 +39,16 @@ export interface LearnerSignals {
     daysSinceLastReview: number | null;
   };
   retention: {
+    windowDays?: number;
     overall: Accuracy | null;
+    earlier?: Accuracy | null;
     trend: number | null;
     byMode: Record<string, Accuracy>;
     byCefr: Record<string, Accuracy>;
     byPartOfSpeech: Record<string, Accuracy>;
     medianResponseMs: number | null;
   };
-  vocabulary: { total: number; learned: number; leeches: number; ownWords: number };
+  vocabulary: { total: number; learned: number; leeches: number; ownWords: number; dueNow?: number; backlogDays?: number | null };
   weakWords: { term: string; translation: string | null; cefrLevel: string | null; accuracy: number | null; reviews: number; isLeech: boolean }[];
   recentOwnWords: string[];
 }

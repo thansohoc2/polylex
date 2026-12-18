@@ -1,6 +1,6 @@
 import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { GoogleGenerativeAI, GenerativeModel } from '@google/generative-ai';
+import { GoogleGenerativeAI, GenerativeModel, ResponseSchema, SchemaType } from '@google/generative-ai';
 import { IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { z } from 'zod';
@@ -124,6 +124,50 @@ const GeneratedPathStageSchema = z.object({
   description: z.string().nullish(),
   vocab: z.array(GeneratedPathVocabSchema).min(1),
 });
+
+/**
+ * The same shape for Gemini's structured output. Constrained decoding keeps a
+ * long answer valid JSON; without it the model now and then drops a stray
+ * word between keys and the whole path fails to parse.
+ */
+const str = { type: SchemaType.STRING } as const;
+const GENERATED_PATH_RESPONSE_SCHEMA: ResponseSchema = {
+  type: SchemaType.OBJECT,
+  properties: {
+    title: str,
+    description: str,
+    emoji: str,
+    stages: {
+      type: SchemaType.ARRAY,
+      items: {
+        type: SchemaType.OBJECT,
+        properties: {
+          order: { type: SchemaType.INTEGER },
+          title: str,
+          description: str,
+          vocab: {
+            type: SchemaType.ARRAY,
+            items: {
+              type: SchemaType.OBJECT,
+              properties: {
+                term: str,
+                phonetic: str,
+                phoneticRomaji: { type: SchemaType.STRING, nullable: true },
+                cefrLevel: str,
+                partOfSpeech: str,
+                translation: str,
+                exampleSentence: str,
+              },
+              required: ['term', 'phonetic', 'cefrLevel', 'partOfSpeech', 'translation', 'exampleSentence'],
+            },
+          },
+        },
+        required: ['order', 'title', 'description', 'vocab'],
+      },
+    },
+  },
+  required: ['title', 'description', 'emoji', 'stages'],
+};
 
 const GeneratedPathSchema = z.object({
   title: z.string(),
@@ -472,6 +516,8 @@ Rules:
     const phoneticRomajiGuide = getPhoneticRomajiGuide(targetLanguage);
     const wordsPerStage = context?.wordsPerStage ?? [8, 12];
     const stageCount = context?.stageCount ?? [5, 7];
+    // Some words are dropped afterwards (too easy, already known); ask for a few spare ones per stage.
+    const askPerStage = wordsPerStage[1] + Math.ceil(wordsPerStage[1] / 5);
     const personalBlock = buildPersonalBlock(context);
 
     const prompt = `You are an expert language curriculum designer.
@@ -482,11 +528,13 @@ Learner's current level: ${context?.currentCefrLevel ?? targetCefrLevel}
 Target level: ${targetCefrLevel}
 
 Requirements:
-- ${stageCount[0]}–${stageCount[1]} stages, each with ${wordsPerStage[0]}–${wordsPerStage[1]} words
+- ${stageCount[0]}–${stageCount[1]} stages, each with exactly ${askPerStage} words (the app keeps the best ${wordsPerStage[1]}, so do not give fewer)
 - Progress from simple to complex
 - Every word must be suitable for the CEFR range from ${context?.currentCefrLevel ?? targetCefrLevel} through ${targetCefrLevel}; do not include easier words below the learner's current level
 - Words must be practical and directly related to the goal
-- Do not repeat a term within this path
+- Do not repeat a term within this path. Never number, suffix or tag a term to make it unique (no "word_v2", "word (2)"); choose a different word instead
+- Every term is a real dictionary word or a common multi-word expression written normally (spaces, not underscores)
+- Each word must teach something new: no padding with word families or near-synonyms of a word already in the path (not "suggest" and "suggestion", "statistic" and "statistics", "close", "finish" and "end"); pick the one form learners need most
 - Do not use any of these terms; they are already mastered or below the intended level: ${JSON.stringify(context?.excludedTerms ?? [])}
 - Each word must have: term, phonetic (IPA), phoneticRomaji, cefrLevel, partOfSpeech, translation (in ${nativeLanguage}), exampleSentence
 - phoneticRomaji rule: ${phoneticRomajiGuide}
@@ -519,14 +567,24 @@ Return a JSON object with this exact format:
     // A long JSON answer is occasionally cut off or malformed; one more try
     // almost always succeeds and is cheaper than a failed path for the learner.
     for (let attempt = 1; ; attempt++) {
-      const result = await this.withRetry(() => this.geminiJson!.generateContent(prompt));
+      const result = await this.withRetry(() =>
+        this.geminiJson!.generateContent({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json', responseSchema: GENERATED_PATH_RESPONSE_SCHEMA },
+        }),
+      );
       const raw = result.response.text().trim();
       const cleaned = raw.replace(/^```json\n?/, '').replace(/\n?```$/, '').trim();
       let json: unknown;
       try {
         json = JSON.parse(cleaned);
-      } catch {
-        this.logger.warn(`Learning path JSON did not parse (attempt ${attempt}, ${raw.length} chars, ends "${raw.slice(-60)}")`);
+      } catch (err) {
+        const message = (err as Error).message;
+        const at = Number(/position (\d+)/.exec(message)?.[1] ?? -1);
+        this.logger.warn(
+          `Learning path JSON did not parse (attempt ${attempt}, ${raw.length} chars): ${message}` +
+            (at >= 0 ? ` near "${cleaned.slice(Math.max(0, at - 80), at + 40)}"` : ''),
+        );
         if (attempt < 2) continue;
         throw new ServiceUnavailableException('AI returned invalid JSON for learning path');
       }
@@ -557,6 +615,8 @@ Voice: talk to the learner directly ("you"), warm, encouraging and honest, in pl
 
 How the data works:
 - Accuracy = share of answers the learner remembered (0–1). byMode / byCefr / byPartOfSpeech only list groups with enough answers.
+- retention.windowDays: the days the accuracy figures cover (recent weeks when there is enough data). retention.earlier: accuracy before that window. If overall is 15 points or more above earlier, the learner has clearly improved: say so with both numbers. If it is 15 points or more below, they are slipping lately: say so gently.
+- vocabulary.dueNow: words waiting to be reviewed right now; backlogDays: how many days of their usual reviewing that is. If dueNow is 60 or more and backlogDays is 4 or more (or null), the pile of reviews is the main problem: the summary's change and the first next step are to clear it in Review, a little every day, before adding many new words.
 - The app picks the exercise type for each word by itself (the learner cannot choose): "flashcard" flip cards for new or weak words; "reverse" see the meaning and pick or type the word; "type_answer" type the word from memory; "context" fill the word into a sentence; "listening" hear the word and recognise it; "shadowing" repeat it aloud. Harder types are only given once a word is fairly well known, so compare types with care. Never write these internal names; describe the exercise in words (e.g. "when you have to type the word yourself").
 - weakWords: words they keep forgetting. recentOwnWords: words they added themselves (their interests). paths: their past learning paths and how many days a stage took.
 
@@ -573,10 +633,9 @@ Write:
 - "strengths": up to 3 short, specific points backed by numbers or words from the data. Under 75% is not a strength; if nothing is strong yet, praise effort that the data shows (regular study, finished stages, words added).
 - "focusAreas": up to 3 items, each { "title": a few words, "detail": one sentence naming concrete examples (words, kind of exercise) }. Only real problems: something at 80% or better is not a problem. For a strong learner, use focus areas for the next challenge instead (harder words, speaking, listening, using words in sentences).
 - "nextSteps": up to 3 concrete actions using the features above, most useful first, each tied to their data.
-- "interestTopics": up to 5 short English topic phrases taken from their own words and past goals; empty if unclear.
-- "pathGuidance": up to 4 short English instructions for the person writing their next word list. Only things a word list can carry: which words or word types to include, what example sentences should show (e.g. their interests, verbs in common patterns), order and spacing of recycled words. No exercises, no sizes, no levels.
+- "interestTopics": up to 5 short English topic phrases (e.g. "cooking", "football") that recentOwnWords clearly point to. Only from recentOwnWords, never from path goals; empty array if there are fewer than 3 own words or no clear theme.
 
-Return a JSON object with exactly these keys: summary, strengths, focusAreas, nextSteps, interestTopics, pathGuidance.`;
+Return a JSON object with exactly these keys: summary, strengths, focusAreas, nextSteps, interestTopics.`;
 
     const result = await this.withRetry(() => this.geminiJson!.generateContent(prompt));
     const cleaned = result.response.text().trim().replace(/^```json\n?/i, '').replace(/\n?```$/, '').trim();
@@ -761,7 +820,7 @@ export function buildPersonalBlock(context?: LearningPathGenerationContext): str
     const perStage = spreadOverStages(context.reviewTerms, context.stageCount?.[0] ?? 5);
     lines.push(
       '- The learner keeps forgetting some words. Reuse each exactly as written, in the stage given, as one of that stage\'s words ' +
-        '(they may be below the CEFR range; that is fine), with a fresh example sentence that fits the stage: ' +
+        '(they may be below the CEFR range; that is fine): ' +
         perStage.map((terms, i) => `stage ${i + 1}: ${JSON.stringify(terms)}`).join('; ') +
         '.',
     );

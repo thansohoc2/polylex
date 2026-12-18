@@ -166,7 +166,7 @@ export class PersonalizationService {
 
   async collectSignals(userId: string, language: Language, pronunciation?: PronunciationRow[]): Promise<LearnerSignals> {
     const since = new Date(Date.now() - HISTORY_DAYS * 24 * 60 * 60 * 1000);
-    const [user, nativeLanguageId, reviews, vocab, userPaths, learningPath] = await Promise.all([
+    const [user, nativeLanguageId, reviews, vocab, userPaths, learningPath, dueNow] = await Promise.all([
       this.prisma.user.findUniqueOrThrow({
         where: { id: userId },
         select: { createdAt: true, streak: { select: { currentStreak: true } } },
@@ -215,6 +215,16 @@ export class PersonalizationService {
         where: { userId_targetLanguageId: { userId, targetLanguageId: language.id } },
         select: { currentCefrLevel: true },
       }),
+      this.prisma.userVocabulary.count({
+        // Only words already studied at least once: new path words waiting to be learned are not a backlog.
+        where: {
+          userId,
+          isSuspended: false,
+          reviewCount: { gte: 1 },
+          nextReview: { lte: new Date() },
+          vocabularyBase: { languageId: language.id },
+        },
+      }),
     ]);
 
     const reviewRows: ReviewRow[] = reviews.map((r) => ({
@@ -230,6 +240,7 @@ export class PersonalizationService {
       signedUpAt: user.createdAt,
       currentCefrLevel: learningPath?.currentCefrLevel ?? null,
       currentStreak: user.streak?.currentStreak ?? 0,
+      dueNow,
       reviews: reviewRows,
       words: vocab.map((v) => ({
         vocabularyBaseId: v.vocabularyBaseId,

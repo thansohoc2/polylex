@@ -82,10 +82,11 @@ Tài liệu này mô tả những gì nhánh này thêm vào, việc **bắt bu�
 ### Cá nhân hóa lộ trình theo cách học của từng người
 Mỗi lần tạo lộ trình, backend đọc lại quá trình học của người đó rồi điều chỉnh lộ trình mới.
 
-**1. Đo (không dùng AI, `personalization/learner-signals.ts`).** Từ 90 ngày lịch sử ôn tập, tính ra:
+**1. Đo (không dùng AI, `personalization/learner-signals.ts`).** Từ lịch sử ôn tập, tính ra các số liệu dưới đây. Nếu 21 ngày gần nhất có từ 60 câu trả lời trở lên thì chỉ dùng 21 ngày đó, để người vừa tiến bộ (hoặc vừa sa sút) được đánh giá theo hiện tại; nếu không đủ thì dùng 90 ngày:
 - tỉ lệ nhớ chung, theo xu hướng, theo dạng bài, theo trình độ CEFR và theo từ loại;
 - số ngày học, chuỗi ngày, số ngày nghỉ gần nhất;
-- những từ hay quên, những từ người học tự thêm (sở thích), tốc độ đi hết mỗi chặng của các lộ trình cũ.
+- những từ hay quên, những từ người học tự thêm (sở thích), tốc độ đi hết mỗi chặng của các lộ trình cũ;
+- số từ đã học đang đến hạn ôn (không tính từ mới chưa học lần nào), quy ra số ngày ôn theo nhịp thường ngày của người đó.
 
 **2. Quyết định (quy tắc cố định, dễ kiểm chứng, `planPath`).**
 
@@ -97,9 +98,18 @@ Mỗi lần tạo lộ trình, backend đọc lại quá trình học của ngư
 | Nhớ ≥85% và học ≥12 ngày/tháng | Chặng lớn, 12–15 từ |
 | Mỗi chặng mất ≥7 ngày, hoặc bỏ dở lộ trình cũ | Ít chặng hơn, 4–5 chặng |
 | Nghỉ ≥14 ngày | Chặng 1 là chặng khởi động nhẹ |
+| Tồn ≥60 từ đến hạn ôn, bằng ≥4 ngày ôn thường ngày | Chặng 6–8 từ, tối đa 5 chặng, chỉ đưa lại 4 từ cũ; AI khuyên ôn bớt trước |
+| 21 ngày gần đây nhớ cao hơn trước đó ≥15 điểm | Báo cho người học biết họ đang tiến bộ |
 | Có từ hay quên | Tối đa 8 từ được đưa lại, rải đều tối đa 2 từ mỗi chặng, kèm câu ví dụ mới |
 | Nghe, gõ từ hoặc một từ loại thấp hơn mức chung >15 điểm | Hướng dẫn riêng cho AI khi chọn từ và viết câu ví dụ |
 | ≥5 từ tự thêm | Câu ví dụ gắn với chủ đề người học quan tâm |
+
+**Khi tạo lộ trình:**
+- Không giao lại từ người học đã có trong bộ ôn (kể cả từ đang học dở), trừ các từ hay quên được đưa lại có chủ đích.
+- AI được xin dư khoảng 20% số từ mỗi chặng, app lọc rồi cắt về đúng số đã định.
+- Gemini phải trả đúng khuôn JSON (structured output), vì phản hồi dài đôi khi bị chèn chữ lạc làm hỏng cả lộ trình.
+- App loại các từ AI tự đánh số để né quy tắc không lặp (ví dụ "advocate_v2").
+- Từ đã có trong kho dùng chung chỉ được điền trường còn trống, không bị ghi đè trình độ, câu ví dụ hay bản dịch. Trước đây mỗi lộ trình mới ghi đè các trường này cho mọi người dùng.
 
 **3. Diễn giải (Gemini, `AiService.analyzeLearner`).** AI viết nhận xét ngắn, điểm mạnh, việc nên tập trung, việc nên làm tiếp (chỉ nhắc tính năng có thật trong app), và vài gợi ý cho lần tạo lộ trình sau. Kết quả lưu ở bảng `learner_insights`. AI chỉ chạy lại khi dữ liệu thay đổi và bản cũ đã quá 6 giờ, hoặc khi người học bấm "Phân tích lại" (cách nhau tối thiểu 2 phút). Nếu AI lỗi, lộ trình vẫn được tạo bằng quy tắc ở bước 2.
 

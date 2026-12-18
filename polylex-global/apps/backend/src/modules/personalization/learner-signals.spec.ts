@@ -168,3 +168,44 @@ describe('planPath', () => {
     expect(planPath(s, 'B1', 'A2').reasons).toContainEqual({ code: 'weak_listening', params: { accuracy: 50 } });
   });
 });
+
+describe('recent results and review backlog', () => {
+  const ids = ['a', 'b', 'c', 'd', 'e', 'f'];
+  const older = (rows: ReviewRow[], offsetDays: number) =>
+    rows.map((r) => ({ ...r, reviewedAt: new Date(r.reviewedAt.getTime() - offsetDays * 24 * 60 * 60 * 1000) }));
+
+  it('judges a learner who improved on the last three weeks, and says so', () => {
+    const s = computeSignals(
+      input({
+        words: ids.map((id) => word(id)),
+        reviews: [...reviews(ids, 140, 0.9, 'flashcard', 20), ...older(reviews(ids, 120, 0.4, 'flashcard', 20), 25)],
+      }),
+    );
+    expect(s.retention.windowDays).toBe(21);
+    expect(s.retention.overall?.accuracy).toBeCloseTo(0.9, 1);
+    expect(s.retention.earlier?.accuracy).toBeCloseTo(0.4, 1);
+    const plan = planPath(s, 'B1', 'A2');
+    expect(plan.reasons[0]).toEqual({ code: 'recent_progress', params: { before: 40, now: 90, days: 21 } });
+    expect(plan.reasons.map((r) => r.code)).not.toContain('level_down');
+  });
+
+  it('falls back to 90 days when the recent weeks are thin', () => {
+    const s = computeSignals(input({ words: ids.map((id) => word(id)), reviews: older(reviews(ids, 80, 0.7), 30) }));
+    expect(s.retention.windowDays).toBe(90);
+    expect(s.retention.earlier).toBeNull();
+  });
+
+  it('keeps stages small and recycles less when reviews pile up', () => {
+    const weak = ids.map((id) => word(id, { isLeech: true, memoryStrength: 0.1 }));
+    const base = { words: weak, reviews: reviews(ids, 100, 0.75, 'flashcard', 20) };
+    const backlog = planPath(computeSignals(input({ ...base, dueNow: 160 })), 'B1', 'A2');
+    expect(backlog.wordsPerStage).toEqual([6, 8]);
+    expect(backlog.stageCount).toEqual([4, 5]);
+    expect(backlog.reviewTerms.length).toBeLessThanOrEqual(4);
+    expect(backlog.reasons).toContainEqual({ code: 'review_backlog', params: { count: 160 } });
+
+    // The same pile is fine for someone who reviews a lot every day.
+    const busy = computeSignals(input({ ...base, reviews: reviews(ids, 1200, 0.75, 'flashcard', 20), dueNow: 160 }));
+    expect(planPath(busy, 'B1', 'A2').reasons.map((r) => r.code)).not.toContain('review_backlog');
+  });
+});

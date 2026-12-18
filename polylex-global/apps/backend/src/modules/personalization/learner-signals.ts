@@ -12,6 +12,16 @@ export const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 const REMEMBERED_QUALITY = 3;
 /** Below this many answers a per-group accuracy is noise. */
 const MIN_GROUP_ANSWERS = 8;
+/**
+ * Learners change: judge them on the last three weeks when those hold enough
+ * answers, so someone who struggled early but improved is not held back (and
+ * someone slipping now is not judged on an old good run).
+ */
+const RECENT_DAYS = 21;
+const MIN_RECENT_ANSWERS = 60;
+/** A backlog this many days of the learner's usual reviewing (and at least BACKLOG_MIN words) is too much to add to. */
+const BACKLOG_DAYS = 4;
+const BACKLOG_MIN = 60;
 
 export interface ReviewRow {
   vocabularyBaseId: string;
@@ -57,6 +67,8 @@ export interface SignalsInput {
   signedUpAt: Date;
   currentCefrLevel: string | null;
   currentStreak: number;
+  /** Words studied before and due for review right now (not new words). */
+  dueNow?: number;
   reviews: ReviewRow[];
   words: WordRow[];
   paths: PathRow[];
@@ -91,7 +103,11 @@ export interface LearnerSignals {
     daysSinceLastReview: number | null;
   };
   retention: {
+    /** Days the accuracy figures cover: the last 21 when they hold enough answers, else 90. */
+    windowDays: number;
     overall: Accuracy | null;
+    /** Accuracy before the window (only when the window is the recent one); shows progress or a dip. */
+    earlier: Accuracy | null;
     /** Trend: last 14 days minus the 14 before, in accuracy points; null without enough data. */
     trend: number | null;
     byMode: Record<string, Accuracy>;
@@ -104,6 +120,10 @@ export interface LearnerSignals {
     learned: number;
     leeches: number;
     ownWords: number;
+    /** Words due for review right now. */
+    dueNow: number;
+    /** dueNow in days of the learner's usual reviewing (null when they have no recent rhythm). */
+    backlogDays: number | null;
   };
   weakWords: WeakWord[];
   /** Words the learner added on their own: the best hint at what they care about. */
@@ -170,6 +190,11 @@ export function computeSignals(input: SignalsInput): LearnerSignals {
     return age > 14 * DAY && age <= 28 * DAY;
   });
   const recentAcc = recent.length >= 20 ? accuracyOf(recent) : null;
+
+  const inWindow = reviews.filter((r) => now.getTime() - r.reviewedAt.getTime() <= RECENT_DAYS * DAY);
+  const useRecent = inWindow.length >= MIN_RECENT_ANSWERS;
+  const judged = useRecent ? inWindow : reviews;
+  const earlierRows = useRecent ? reviews.filter((r) => now.getTime() - r.reviewedAt.getTime() > RECENT_DAYS * DAY) : [];
   const beforeAcc = before.length >= 20 ? accuracyOf(before) : null;
 
   // Per-word accuracy, for picking weak words.
@@ -238,11 +263,13 @@ export function computeSignals(input: SignalsInput): LearnerSignals {
       daysSinceLastReview: lastReview ? Math.floor((now.getTime() - lastReview.getTime()) / DAY) : null,
     },
     retention: {
-      overall: accuracyOf(reviews),
+      windowDays: useRecent ? RECENT_DAYS : 90,
+      overall: accuracyOf(judged),
+      earlier: earlierRows.length >= 30 ? accuracyOf(earlierRows) : null,
       trend: recentAcc && beforeAcc ? round2(recentAcc.accuracy - beforeAcc.accuracy) : null,
-      byMode: groupAccuracy(reviews, (r) => r.reviewMode),
-      byCefr: groupAccuracy(reviews, (r) => wordById.get(r.vocabularyBaseId)?.cefrLevel ?? null),
-      byPartOfSpeech: groupAccuracy(reviews, (r) => normalizePos(wordById.get(r.vocabularyBaseId)?.partOfSpeech)),
+      byMode: groupAccuracy(judged, (r) => r.reviewMode),
+      byCefr: groupAccuracy(judged, (r) => wordById.get(r.vocabularyBaseId)?.cefrLevel ?? null),
+      byPartOfSpeech: groupAccuracy(judged, (r) => normalizePos(wordById.get(r.vocabularyBaseId)?.partOfSpeech)),
       medianResponseMs: median(reviews.map((r) => r.responseTimeMs).filter((ms) => ms > 0 && ms < 120_000)),
     },
     vocabulary: {
@@ -250,6 +277,9 @@ export function computeSignals(input: SignalsInput): LearnerSignals {
       learned: words.filter((w) => w.isLearned).length,
       leeches: words.filter((w) => w.isLeech).length,
       ownWords: ownWords.length,
+      dueNow: input.dueNow ?? 0,
+      backlogDays:
+        activeDays > 0 && last30.length > 0 ? Math.round(((input.dueNow ?? 0) / (last30.length / activeDays)) * 10) / 10 : null,
     },
     weakWords,
     recentOwnWords: ownWords.slice(0, 30).map((w) => w.term),
@@ -286,7 +316,9 @@ export type ReasonCode =
   | 'weak_listening'
   | 'weak_spelling'
   | 'weak_part_of_speech'
-  | 'returning_after_break';
+  | 'returning_after_break'
+  | 'recent_progress'
+  | 'review_backlog';
 
 export interface Reason {
   code: ReasonCode;
@@ -356,6 +388,11 @@ export function planPath(signals: LearnerSignals | null, targetCefrLevel: string
     plan.reasons.push({ code: 'level_steady', params: { level: baseMinCefrLevel, accuracy: pct(atLevel.accuracy) } });
   }
 
+  const earlier = retention.earlier;
+  if (overall !== null && earlier && overall - earlier.accuracy >= 0.15) {
+    plan.reasons.unshift({ code: 'recent_progress', params: { before: pct(earlier.accuracy), now: pct(overall), days: retention.windowDays } });
+  }
+
   // Stage size: smaller bites when recall is shaky, bigger when it is strong and the learner studies regularly.
   if (overall !== null && retention.overall!.answers >= 30) {
     if (overall < 0.6 || signals.vocabulary.leeches >= 8) {
@@ -383,9 +420,21 @@ export function planPath(signals: LearnerSignals | null, targetCefrLevel: string
     );
   }
 
+  // A big pile of due reviews: new words would only add to it. Keep stages small and recycle less,
+  // since the backlog already brings the weak words back.
+  const { dueNow, backlogDays } = signals.vocabulary;
+  const backlog = dueNow >= BACKLOG_MIN && (backlogDays === null || backlogDays >= BACKLOG_DAYS);
+  if (backlog) {
+    plan.wordsPerStage = [6, 8];
+    plan.stageCount = [Math.min(plan.stageCount[0], 4), Math.min(plan.stageCount[1], 5)];
+    plan.reasons = plan.reasons.filter((r) => r.code !== 'smaller_stages' && r.code !== 'bigger_stages');
+    plan.reasons.push({ code: 'review_backlog', params: { count: dueNow } });
+  }
+
   // Bring back words the learner keeps forgetting: seeing them in a new context helps them stick.
   // About one or two per stage, so they stay a small share of the new words.
-  plan.reviewTerms = signals.weakWords.slice(0, Math.min(8, plan.stageCount[1] + 1)).map((w) => w.term);
+  const recycleMax = backlog ? 4 : Math.min(8, plan.stageCount[1] + 1);
+  plan.reviewTerms = signals.weakWords.slice(0, recycleMax).map((w) => w.term);
   if (plan.reviewTerms.length > 0) {
     plan.reasons.push({ code: 'recycle_weak_words', params: { count: plan.reviewTerms.length } });
   }

@@ -1,5 +1,7 @@
 import { ForbiddenException } from '@nestjs/common';
 import {
+  capStageSizes,
+  isMalformedTerm,
   filterGeneratedPathVocabulary,
   spreadReviewWords,
   getMinimumPathCefrLevel,
@@ -116,7 +118,7 @@ describe('PathsService.createFromAI', () => {
     });
     expect(prisma.userVocabulary.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { userId: 'user-1', memoryStrength: { gte: 1 }, vocabularyBase: { languageId: 'lang-ja' } },
+        where: { userId: 'user-1', vocabularyBase: { languageId: 'lang-ja' } },
       }),
     );
     expect(aiService.generateLearningPath).toHaveBeenCalledWith(
@@ -143,7 +145,7 @@ describe('PathsService.createFromAI', () => {
         wordsPerStage: [6, 8],
         stageCount: [4, 5],
         reviewTerms: ['schedule'],
-        reasons: [{ code: 'smaller_stages', params: { accuracy: 52 } } as any],
+        reasons: [{ code: 'smaller_stages', params: { accuracy: 52 } } as any, { code: 'own_interests', params: { count: 6 } } as any],
         promptHints: ['Start gently'],
       },
       insight: { interestTopics: ['cooking'], pathGuidance: ['Give verbs more context'] } as any,
@@ -166,7 +168,7 @@ describe('PathsService.createFromAI', () => {
         stageCount: [4, 5],
         reviewTerms: ['schedule'],
         interestTopics: ['cooking'],
-        guidance: ['Start gently', 'Give verbs more context'],
+        guidance: ['Start gently'],
       }),
     );
   });
@@ -251,5 +253,18 @@ describe('spreadReviewWords', () => {
     const reviewPerStage = result.stages.map((s) => s.vocab.filter((v) => v.term.startsWith('r')).length);
     expect(reviewPerStage).toEqual([2, 2, 1]);
     expect(result.stages.flatMap((s) => s.vocab).length).toBe(8);
+  });
+});
+
+describe('path clean-up', () => {
+  const word = (term: string) => ({ term, cefrLevel: 'B1', translation: term });
+  it('spots terms the AI numbered to dodge the no-repeat rule', () => {
+    expect(['advocate_v2', 'plan (2)', 'meeting2', 'face_to_face'].every(isMalformedTerm)).toBe(true);
+    expect(['advocate', 'follow up', "o'clock", 'e-mail', 'ありがとう'].some(isMalformedTerm)).toBe(false);
+  });
+
+  it('caps stages at the planned size, keeping recycled words', () => {
+    const path = { title: 'Work', emoji: 'x', stages: [{ order: 1, title: 'A', vocab: ['a', 'b', 'c', 'review', 'd'].map(word) }] };
+    expect(capStageSizes(path, 3, ['review']).stages[0].vocab.map((v) => v.term)).toEqual(['a', 'b', 'review']);
   });
 });
