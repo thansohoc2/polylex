@@ -15,6 +15,10 @@ import {
   type PathDto,
 } from '../../../../packages/shared-types/src/index.ts';
 import { useAuthStore } from '@/store/auth.store';
+import { usePaywallStore } from '@/store/paywall.store';
+import { createBillingApi, createReferralApi, isQuotaExceeded } from './billing';
+import { createPersonalizationApi } from './personalization';
+import { track } from '@/lib/analytics';
 
 // In dev (Vite proxy) leave empty → relative '/api/v1'.
 // In production/native builds set VITE_API_BASE_URL=https://ebms.store/api/v1
@@ -37,6 +41,22 @@ export const apiClient = createApiClientWithAuth({
     },
   },
 });
+
+// A metered feature over its daily limit answers 402 QUOTA_EXCEEDED: open the
+// upgrade sheet globally so every screen gets the same upgrade path. The error
+// still propagates so the calling screen can stop its spinner.
+apiClient.interceptors.response.use(undefined, (error) => {
+  if (isQuotaExceeded(error)) {
+    const { feature, tier } = error.response.data;
+    track('quota_exceeded', { feature, tier });
+    usePaywallStore.getState().open(feature, tier);
+  }
+  return Promise.reject(error);
+});
+
+export const billingApi = createBillingApi(apiClient);
+export const referralApi = createReferralApi(apiClient);
+export const personalizationApi = createPersonalizationApi(apiClient);
 
 // ─── Auth endpoints ───────────────────────────────────────────────────────────
 

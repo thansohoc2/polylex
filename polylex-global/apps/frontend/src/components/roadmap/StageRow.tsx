@@ -145,7 +145,7 @@ export default function StageRow({ stage, isLast, onComplete, userPathId }: Prop
                   className="press rounded-xl px-3 py-1.5 text-xs font-semibold"
                   style={{ background: 'color-mix(in srgb, var(--color-grape) 12%, white)', color: 'var(--color-grape)' }}
                 >
-                  💬 {t('review.viewDialogue')}
+                  {t('review.viewDialogue')}
                 </button>
               )}
               {stage.hasVideos && (
@@ -154,7 +154,7 @@ export default function StageRow({ stage, isLast, onComplete, userPathId }: Prop
                   className="press rounded-xl px-3 py-1.5 text-xs font-semibold"
                   style={{ background: 'color-mix(in srgb, var(--color-bad) 10%, white)', color: 'var(--color-bad)' }}
                 >
-                  ▶️ {t('review.viewVideos')}
+                  {t('review.viewVideos')}
                 </button>
               )}
             </div>
@@ -179,7 +179,7 @@ export default function StageRow({ stage, isLast, onComplete, userPathId }: Prop
                   className="press rounded-xl px-3 py-1.5 text-xs font-semibold"
                   style={{ background: 'color-mix(in srgb, var(--color-grape) 12%, white)', color: 'var(--color-grape)' }}
                 >
-                  💬 {t('review.viewDialogue')}
+                  {t('review.viewDialogue')}
                 </button>
               )}
               {stage.hasVideos && (
@@ -188,7 +188,7 @@ export default function StageRow({ stage, isLast, onComplete, userPathId }: Prop
                   className="press rounded-xl px-3 py-1.5 text-xs font-semibold"
                   style={{ background: 'color-mix(in srgb, var(--color-bad) 10%, white)', color: 'var(--color-bad)' }}
                 >
-                  ▶️ {t('review.viewVideos')}
+                  {t('review.viewVideos')}
                 </button>
               )}
             </div>

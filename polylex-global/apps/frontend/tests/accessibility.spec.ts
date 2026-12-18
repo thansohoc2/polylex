@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { authenticate, expect, mockApi, test } from './fixtures';
 
-const protectedPages = ['/dashboard', '/roadmap', '/review/path', '/profile'];
+const protectedPages = ['/dashboard', '/roadmap', '/review/path', '/profile', '/invite', '/pronunciation-gym', '/learning-profile'];
 
 for (const path of ['/login', ...protectedPages]) {
   test(`${path} has no serious or critical axe violations`, async ({ page }) => {

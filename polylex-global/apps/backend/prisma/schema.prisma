@@ -42,6 +42,7 @@ model Language {
   translations      VocabularyTranslation[] @relation("TargetLanguage")
   usersNative       User[]                 @relation("NativeLanguage")
   learningPaths     LearningPath[]         @relation("LearningLanguage")
+  learnerInsights   LearnerInsight[]
   pathTemplates     PathTemplate[]
 
   @@map("languages")
@@ -60,6 +61,11 @@ enum QuickNoteStatus {
   PROCESSING
   DONE
   ERROR
+}
+
+enum SubscriptionPlan {
+  FREE
+  PRO
 }
 
 enum SocialProvider {
@@ -85,6 +91,13 @@ model User {
   updatedAt        DateTime     @updatedAt @map("updated_at")
   lastLoginAt      DateTime?    @map("last_login_at")
   refreshToken     String?      @map("refresh_token") // hashed
+  plan             SubscriptionPlan @default(FREE)
+  planExpiresAt    DateTime?    @map("plan_expires_at") // null with PRO = lifetime / manual grant
+  planSource       String?      @map("plan_source") // revenuecat | manual | zalopay | ...
+  planProductId    String?      @map("plan_product_id")
+  referralCode     String?      @unique @map("referral_code")
+  referredById     String?      @map("referred_by_id")
+  referredAt       DateTime?    @map("referred_at")
 
   organization     Organization?       @relation(fields: [organizationId], references: [id])
   nativeLanguage   Language?           @relation("NativeLanguage", fields: [nativeLanguageId], references: [id])
@@ -98,8 +111,13 @@ model User {
   pathTemplates    PathTemplate[]
   userPaths        UserPath[]
   socialAccounts   SocialAccount[]
+  usageCounters    UsageCounter[]
+  learnerInsights  LearnerInsight[]
+  referredBy       User?        @relation("Referrals", fields: [referredById], references: [id], onDelete: SetNull)
+  referrals        User[]       @relation("Referrals")
 
   @@index([organizationId])
+  @@index([referredById, referredAt])
   @@map("users")
 }
 
@@ -292,6 +310,8 @@ model PathTemplate {
   isPublished      Boolean  @default(true) @map("is_published")
   createdByUserId  String   @map("created_by_user_id")
   createdAt        DateTime @default(now()) @map("created_at")
+  // How this path was fitted to its creator: PathPersonalization (see personalization module)
+  personalization  Json?
 
   targetLanguage Language      @relation(fields: [targetLanguageId], references: [id])
   stages         PathStage[]
@@ -441,4 +461,59 @@ model QuickNote {
   @@index([userId, status])
   @@index([userId, createdAt(sort: Desc)])
   @@map("quick_notes")
+}
+
+// ─── Billing & metering ──────────────────────────────────────────────────────
+
+// Per-user, per-feature, per-day counter for metered (paid-to-run) features
+// such as AI generation and speech assessment. periodKey = YYYY-MM-DD in the
+// user's timezone.
+model UsageCounter {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  feature   String
+  periodKey String   @map("period_key")
+  count     Int      @default(0)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, feature, periodKey])
+  @@index([userId, periodKey])
+  @@map("usage_counters")
+}
+
+// Raw store-provider webhook events, kept for idempotency and audit.
+model BillingEvent {
+  id         String   @id @default(uuid())
+  provider   String   // revenuecat | manual
+  eventId    String   @map("event_id")
+  type       String
+  userId     String?  @map("user_id")
+  payload    Json
+  receivedAt DateTime @default(now()) @map("received_at")
+
+  @@unique([provider, eventId])
+  @@index([userId])
+  @@map("billing_events")
+}
+
+// ─── Learner insights (personalization) ─────────────────────────────────────────
+
+/// What the app has learned about how one user learns one language: measured
+/// signals plus the AI's reading of them. Used to fit new paths to the learner.
+model LearnerInsight {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  languageId  String   @map("language_id")
+  signals     Json     // LearnerSignals
+  insight     Json?    // LearnerInsightText from the AI; null when there was too little data or AI was off
+  reviewCount Int      @default(0) @map("review_count") // reviews seen when generated, to tell if it is stale
+  generatedAt DateTime @default(now()) @map("generated_at")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  language Language @relation(fields: [languageId], references: [id])
+
+  @@unique([userId, languageId])
+  @@map("learner_insights")
 }

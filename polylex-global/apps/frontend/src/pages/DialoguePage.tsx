@@ -171,7 +171,7 @@ export default function DialoguePage() {
           <p className="text-[var(--color-ink-3)]">
             {error ? t('dialogue.loadError') : t('dialogue.noDialogue')}
           </p>
-          <button onClick={() => navigate(-1)} className="mt-6 text-sm text-[var(--color-coral)]">
+          <button onClick={() => navigate('/roadmap', { replace: true })} className="mt-6 text-sm text-[var(--color-coral)]">
             {t('dialogue.backBtn')}
           </button>
         </div>
@@ -192,7 +192,7 @@ export default function DialoguePage() {
         }}
       >
         <button
-          onClick={() => navigate(-1)}
+          onClick={() => navigate('/roadmap', { replace: true })}
           className="text-sm text-[var(--color-ink-3)] hover:text-[var(--color-ink)] transition-colors"
         >
           {t('dialogue.backBtn')}

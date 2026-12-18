@@ -8,11 +8,13 @@ describe('AuthService', () => {
     JWT_REFRESH_SECRET: 'b'.repeat(32),
     JWT_ACCESS_EXPIRES_IN: '15m',
     JWT_REFRESH_EXPIRES_IN: '30d',
+    GOOGLE_CLIENT_ID_WEB: 'polylex-web.apps.googleusercontent.com',
   };
 
   const prisma = {
     user: {
       findUnique: jest.fn(),
+      findFirst: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
     },
@@ -41,7 +43,7 @@ describe('AuthService', () => {
     }),
   };
 
-  const http = { axiosRef: { get: jest.fn() } };
+  const http = { axiosRef: { get: jest.fn(), post: jest.fn() } };
 
   let service: AuthService;
 
@@ -51,7 +53,7 @@ describe('AuthService', () => {
   });
 
   it('register stores hashed refresh token and returns token pair', async () => {
-    prisma.user.findUnique.mockResolvedValue(null);
+    prisma.user.findFirst.mockResolvedValue(null);
     prisma.language.findUnique.mockResolvedValue({ id: 'lang-1' });
     prisma.user.create.mockResolvedValue({
       id: 'user-1',
@@ -173,7 +175,7 @@ describe('AuthService', () => {
 
     expect(http.axiosRef.get).toHaveBeenCalledWith(
       'https://graph.zalo.me/v2.0/me?fields=id,name,picture,email',
-      { headers: { Authorization: 'Bearer zalo-valid-token-1234567890' } },
+      { headers: { access_token: 'zalo-valid-token-1234567890' } },
     );
     expect(result).toEqual({
       accessToken: 'zalo-access-token',
@@ -231,10 +233,12 @@ describe('AuthService', () => {
       expect.objectContaining({
         data: expect.objectContaining({
           displayName: 'Zalo SDK User',
-          email: 'sdk.zalo@example.com',
+          // Client-supplied email is unverified: it must not claim the address.
+          email: 'social_zalo_zalo-user-2@polylex.internal',
         }),
       }),
     );
+    expect(prisma.user.findFirst).not.toHaveBeenCalled();
 
     expect(prisma.socialAccount.create).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -250,6 +254,72 @@ describe('AuthService', () => {
       accessToken: 'zalo-access-token-new',
       refreshToken: 'zalo-refresh-token-new',
       isNewUser: true,
+    });
+  });
+
+  it('never links a Zalo login to an existing account by a client-supplied email', async () => {
+    http.axiosRef.get.mockResolvedValue({ data: { id: 'attacker-zalo-id' } });
+    prisma.socialAccount.findUnique.mockResolvedValue(null);
+    prisma.user.findFirst.mockResolvedValue({ id: 'victim', email: 'victim@example.com' });
+    prisma.user.create.mockResolvedValue({ id: 'new-user', email: 'x', role: 'LEARNER', organizationId: null });
+    prisma.userStreak.create.mockResolvedValue({});
+    prisma.socialAccount.create.mockResolvedValue({});
+    prisma.user.update.mockResolvedValue({});
+    jwt.signAsync.mockResolvedValue('t');
+
+    await service.socialLogin({
+      provider: 'zalo',
+      token: 'attacker-valid-zalo-token',
+      zaloProfile: { providerId: 'attacker-zalo-id', email: 'victim@example.com' },
+    } as never);
+
+    expect(prisma.user.findFirst).not.toHaveBeenCalled();
+    expect(prisma.socialAccount.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ userId: 'new-user' }) }),
+    );
+  });
+
+  it('rejects a Google access token issued to another app', async () => {
+    http.axiosRef.post.mockResolvedValue({ data: { aud: 'other-app.apps.googleusercontent.com', sub: 'g-1' } });
+
+    await expect(
+      service.socialLogin({ provider: 'google', token: 'ya29.access-token-from-other-app' } as never),
+    ).rejects.toThrow('Google token was not issued for this app');
+    expect(http.axiosRef.get).not.toHaveBeenCalled();
+  });
+
+  it('links a Google login to an existing account only when Google verified the email', async () => {
+    http.axiosRef.post.mockResolvedValue({ data: { aud: 'polylex-web.apps.googleusercontent.com', sub: 'g-2' } });
+    http.axiosRef.get.mockResolvedValue({
+      data: { sub: 'g-2', email: 'Owner@Example.com', email_verified: true, name: 'Owner' },
+    });
+    prisma.socialAccount.findUnique.mockResolvedValue(null);
+    prisma.user.findFirst.mockResolvedValue({ id: 'owner', email: 'owner@example.com', role: 'LEARNER', organizationId: null });
+    prisma.socialAccount.create.mockResolvedValue({});
+    prisma.user.update.mockResolvedValue({});
+    jwt.signAsync.mockResolvedValue('t');
+
+    const result = await service.socialLogin({ provider: 'google', token: 'ya29.polylex-token' } as never);
+
+    expect(prisma.user.findFirst).toHaveBeenCalledWith({
+      where: { email: { equals: 'owner@example.com', mode: 'insensitive' } },
+    });
+    expect(prisma.user.create).not.toHaveBeenCalled();
+    expect(result.isNewUser).toBe(false);
+  });
+
+  it('logs in with an email that differs only in letter case', async () => {
+    const passwordHash = await bcrypt.hash('secret-pass', 4);
+    prisma.user.findFirst.mockResolvedValue({
+      id: 'u1', email: 'Mixed@Case.com', passwordHash, role: 'LEARNER', organizationId: null,
+    });
+    prisma.user.update.mockResolvedValue({});
+    jwt.signAsync.mockResolvedValue('t');
+
+    await service.login({ email: ' mixed@case.com ', password: 'secret-pass' } as never);
+
+    expect(prisma.user.findFirst).toHaveBeenCalledWith({
+      where: { email: { equals: 'mixed@case.com', mode: 'insensitive' } },
     });
   });
 });

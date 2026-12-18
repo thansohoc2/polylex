@@ -21,7 +21,10 @@ export default function VideosPage() {
     pathApi
       .getStageVideos(pathStageId)
       .then((response) => {
-        setVideos(response.data || []);
+        const list = response.data || [];
+        setVideos(list);
+        // Start the first video right away instead of waiting for a tap.
+        setExpandedVideoId((current) => current ?? list[0]?.id ?? null);
         setStageTitle(response.stageTitle || '');
       })
       .catch(() => setError(true))
@@ -109,12 +112,12 @@ export default function VideosPage() {
                   <iframe
                     width="100%"
                     height="100%"
-                    src={youtubeProxyUrl(video.youtubeVideoId)}
+                    src={youtubeProxyUrl(video.youtubeVideoId, { autoplay: 1, unmuteLabel: t('videos.tapToUnmute') })}
                     title={video.title}
                     className="w-full h-full"
                     referrerPolicy="strict-origin-when-cross-origin"
                     frameBorder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                     allowFullScreen
                   />
                 </div>

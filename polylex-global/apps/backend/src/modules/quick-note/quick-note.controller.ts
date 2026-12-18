@@ -13,6 +13,7 @@ import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { QuickNoteService } from './quick-note.service';
 import { CreateQuickNoteDto } from './dto/quick-note.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { EntitlementsService } from '../billing/entitlements.service';
 import { CurrentUser, AuthUser } from '../auth/decorators/current-user.decorator';
 
 @ApiTags('quick-notes')
@@ -20,13 +21,18 @@ import { CurrentUser, AuthUser } from '../auth/decorators/current-user.decorator
 @UseGuards(JwtAuthGuard)
 @Controller('quick-notes')
 export class QuickNoteController {
-  constructor(private readonly quickNoteService: QuickNoteService) {}
+  constructor(
+    private readonly quickNoteService: QuickNoteService,
+    private readonly entitlements: EntitlementsService,
+  ) {}
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Submit a word for AI enrichment' })
   create(@Body() dto: CreateQuickNoteDto, @CurrentUser() user: AuthUser) {
-    return this.quickNoteService.create(user.id, dto, user.role, user.email);
+    return this.entitlements.metered(user.id, 'quick_note', () =>
+      this.quickNoteService.create(user.id, dto, user.role, user.email),
+    );
   }
 
   @Get()

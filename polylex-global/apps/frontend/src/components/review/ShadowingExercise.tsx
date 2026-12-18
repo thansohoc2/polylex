@@ -8,6 +8,11 @@ import StrengthBar from '@/components/ui/StrengthBar';
 import { playAudio, speakText } from '@/utils/audio';
 import { useAudioSettingsStore } from '@/store/audio-settings.store';
 import { vocabularyApi } from '@/api/client';
+import { isQuotaExceeded } from '@/api/billing';
+import type { PronunciationAssessment } from '@polylex/shared-types';
+import { toWav16kMono } from '@/utils/wav';
+import { track } from '@/lib/analytics';
+import PronunciationBreakdown from './PronunciationBreakdown';
 
 interface QueueItem {
   id: string;
@@ -41,6 +46,7 @@ export default function ShadowingExercise({ item, disabled = false, onComplete }
   const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
   const [transcript, setTranscript] = useState('');
   const [score, setScore] = useState<number | null>(null);
+  const [assessment, setAssessment] = useState<PronunciationAssessment | null>(null);
   const [micError, setMicError] = useState<string | null>(null);
   const [pendingRecognition, setPendingRecognition] = useState(false);
 
@@ -74,6 +80,7 @@ export default function ShadowingExercise({ item, disabled = false, onComplete }
     setStage('idle');
     setTranscript('');
     setScore(null);
+    setAssessment(null);
     setMicError(null);
     cleanupRecordedUrl();
     setRecordedUrl(null);
@@ -119,20 +126,29 @@ export default function ShadowingExercise({ item, disabled = false, onComplete }
   const recognizeRecording = async (blob: Blob) => {
     setPendingRecognition(true);
     try {
-      const base64Audio = await convertBlobToBase64(blob);
+      // 16 kHz WAV enables sound-by-sound scoring; fall back to the raw recording.
+      const upload = (await toWav16kMono(blob)) ?? blob;
+      const base64Audio = await convertBlobToBase64(upload);
       const result = await vocabularyApi.recognizeSpeech({
         languageCode: langCode,
         audioBase64: base64Audio,
-        audioMimeType: blob.type,
+        audioMimeType: upload.type,
         targetText: targetPhrase,
       });
       setTranscript(result.transcript);
       setScore(result.accuracyPercent);
+      setAssessment(result.assessment ?? null);
+      track('pronunciation_assessed', {
+        language: langCode,
+        score: result.accuracyPercent,
+        detailed: !!result.assessment,
+      });
       if (result.confidence === 0) {
         setMicError(t('review.shadowLowConfidence'));
       }
     } catch (error) {
-      setMicError(t('review.shadowRecognitionFailed'));
+      // Over the daily allowance the paywall opens; the learner can still self-rate.
+      if (!isQuotaExceeded(error)) setMicError(t('review.shadowRecognitionFailed'));
     } finally {
       setPendingRecognition(false);
     }
@@ -155,6 +171,7 @@ export default function ShadowingExercise({ item, disabled = false, onComplete }
     setRecordedUrl(null);
     setTranscript('');
     setScore(null);
+    setAssessment(null);
     setMicError(null);
     setStage('idle');
   };
@@ -164,6 +181,7 @@ export default function ShadowingExercise({ item, disabled = false, onComplete }
     setMicError(null);
     setTranscript('');
     setScore(null);
+    setAssessment(null);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
@@ -285,7 +303,8 @@ export default function ShadowingExercise({ item, disabled = false, onComplete }
           >
             <span className="text-3xl font-extrabold" style={{ color: scoreColor }}>{score}%</span>
             <span className="text-xs mt-1" style={{ color: textMuted }}>{t('review.shadowAccuracy')}</span>
-            {transcript && (
+            {assessment && <PronunciationBreakdown assessment={assessment} />}
+            {!assessment && transcript && (
               <p className="text-sm mt-2 text-center" style={{ color: textMuted }}>
                 {t('review.youSaid')}: <span style={{ color: scoreColor }}>"{transcript}"</span>
               </p>

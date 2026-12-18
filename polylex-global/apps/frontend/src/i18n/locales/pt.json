@@ -60,12 +60,30 @@
     "appTagline": "{{appName}} · Aprendizado de idiomas",
     "developedBy": "Desenvolvido por {{name}}",
     "faq": {
-      "addWord": { "question": "Como adiciono uma palavra nova?", "answer": "Toque no botão + da página de Vocabulário, digite a palavra e, se quiser, use o enriquecimento por IA para preencher definição e exemplo." },
-      "review": { "question": "Como funciona o sistema de revisão?", "answer": "O {{appName}} usa repetição espaçada. As palavras voltam mais cedo quando são difíceis e mais tarde quando são fáceis." },
-      "language": { "question": "Como altero meu idioma nativo?", "answer": "Abra o Perfil, escolha seu idioma nativo e salve a configuração." },
-      "deleteAccount": { "question": "Como excluo minha conta?", "answer": "Abra o Perfil e selecione Excluir conta para remover permanentemente sua conta e seus dados." },
-      "socialLogin": { "question": "O login com Google ou Apple não funciona", "answer": "Verifique sua conexão. No iOS, confirme que as Chaves do iCloud estão ativadas para Entrar com a Apple. Contate o suporte se o problema continuar." },
-      "offline": { "question": "Posso usar o PolyLex offline?", "answer": "Alguns conteúdos salvos podem estar disponíveis no cache. O enriquecimento por IA e o áudio de texto para fala precisam de internet." }
+      "addWord": {
+        "question": "Como adiciono uma palavra nova?",
+        "answer": "Toque no botão + da página de Vocabulário, digite a palavra e, se quiser, use o enriquecimento por IA para preencher definição e exemplo."
+      },
+      "review": {
+        "question": "Como funciona o sistema de revisão?",
+        "answer": "O {{appName}} usa repetição espaçada. As palavras voltam mais cedo quando são difíceis e mais tarde quando são fáceis."
+      },
+      "language": {
+        "question": "Como altero meu idioma nativo?",
+        "answer": "Abra o Perfil, escolha seu idioma nativo e salve a configuração."
+      },
+      "deleteAccount": {
+        "question": "Como excluo minha conta?",
+        "answer": "Abra o Perfil e selecione Excluir conta para remover permanentemente sua conta e seus dados."
+      },
+      "socialLogin": {
+        "question": "O login com Google ou Apple não funciona",
+        "answer": "Verifique sua conexão. No iOS, confirme que as Chaves do iCloud estão ativadas para Entrar com a Apple. Contate o suporte se o problema continuar."
+      },
+      "offline": {
+        "question": "Posso usar o PolyLex offline?",
+        "answer": "Alguns conteúdos salvos podem estar disponíveis no cache. O enriquecimento por IA e o áudio de texto para fala precisam de internet."
+      }
     }
   },
   "a11y": {
@@ -292,7 +310,8 @@
     "generating": "🤖 IA criando seu roteiro… (30–60 segundos)",
     "generate": "🤖 Criar roteiro",
     "created": "🎉 Roteiro criado!",
-    "failed": "Ocorreu um erro ao criar o roteiro"
+    "failed": "Ocorreu um erro ao criar o roteiro",
+    "activePathExists": "Você já tem um roteiro ativo para este idioma. Termine-o antes de criar um novo."
   },
   "analytics": {
     "title": "Análise",
@@ -435,5 +454,256 @@
     "playAll": "▶ Reproduzir Tudo",
     "stopAll": "⏹ Parar",
     "backBtn": "← Voltar"
+  },
+  "billing": {
+    "title": "Aprenda sem limites com o Pro",
+    "planTitle": "Seu plano",
+    "planMenu": "Plano e uso",
+    "limitReached": "Você usou hoje todas as {{feature}} gratuitas",
+    "priceMonthly": "{{price}} / mês",
+    "priceYearly": "ou {{price}} / ano (economize mais de 45%)",
+    "benefits": {
+      "unlimitedAi": "Análises de palavras, frases de exemplo e dicas de memória com IA ilimitadas",
+      "pronunciation": "Avaliação de pronúncia som a som, com dicas para seus erros",
+      "paths": "Mais trilhas de IA, diálogos e histórias",
+      "support": "Apoie uma pequena equipe independente que cria o PolyLex"
+    },
+    "storeComingSoon": "Compras do Pro no app chegam em breve. Um plano Pro comprado na web funciona em todos os dispositivos.",
+    "ctaGuest": "Crie uma conta grátis para continuar",
+    "ctaUpgrade": "Assinar o Pro",
+    "ctaContact": "Fale conosco para assinar",
+    "freeReminder": "Revisões e sua biblioteca de palavras continuam grátis. Os limites renovam todo dia.",
+    "currentPlan": "Plano atual",
+    "tiers": {
+      "DEMO": "Visitante",
+      "FREE": "Grátis",
+      "PRO": "Pro"
+    },
+    "renewsOn": "Ativo até {{date}}",
+    "lifetime": "Acesso vitalício",
+    "freeTagline": "O aprendizado principal é grátis. Recursos de IA têm uma cota diária.",
+    "todayUsage": "Cota de IA de hoje",
+    "resetsDaily": "As cotas renovam à meia-noite no seu fuso horário.",
+    "seePro": "Ver o que o Pro libera",
+    "loadFailed": "Não foi possível carregar seu plano. Tente novamente.",
+    "features": {
+      "ai_word_analysis": "análises de palavras",
+      "ai_context_sentence": "frases de exemplo com IA",
+      "ai_memory_hint": "dicas de memória",
+      "speech_assessment": "avaliações de pronúncia",
+      "tts_preview": "prévias de voz",
+      "quick_note": "notas rápidas",
+      "path_generate": "novas trilhas"
+    },
+    "upgradeSupport": "Quer o Pro? Envie o e-mail da sua conta e o plano desejado; ativamos assim que o pagamento for confirmado."
+  },
+  "pronunciation": {
+    "missed": "omitida",
+    "soundsOf": "Sons de {{word}}",
+    "metrics": {
+      "accuracy": "Precisão",
+      "fluency": "Fluência",
+      "completeness": "Completude",
+      "prosody": "Entonação"
+    },
+    "tips": {
+      "thVoiceless": "Coloque a ponta da língua levemente entre os dentes e sopre o ar, sem vibrar a garganta. Não diga 't' nem 's' (think).",
+      "thVoiced": "Língua entre os dentes como em think, mas com a voz vibrando (this, that). Não diga 'd' nem 'z'.",
+      "sh": "Arredonde e projete os lábios, língua para trás, um 'xxx' longo (she, ship).",
+      "zh": "Mesma boca do 'sh', mas com voz, como em 'measure' ou 'vision'.",
+      "ch": "Bloqueie o ar com a língua e solte rápido em 'sh': 't' + 'sh' (church, cheap).",
+      "j": "Como 'ch', mas com voz: 'd' + 'zh' (job, judge).",
+      "z": "Como 's', mas vibrando a garganta (zoo, is, was).",
+      "v": "Dentes de cima tocando de leve o lábio inferior, com vibração. Não use os dois lábios como 'b'.",
+      "r": "Curve a ponta da língua para trás sem tocar o céu da boca, lábios levemente arredondados. Sem vibrar.",
+      "l": "Ponta da língua atrás dos dentes de cima. No fim da palavra, mantenha a língua lá (feel, all), não vire 'u'.",
+      "ae": "Abra bem a boca e estique os lábios, entre 'é' e 'a' (cat, bad, man).",
+      "shortI": "Curto e relaxado, lábios soltos (ship, sit). Mais curto que o 'i' longo.",
+      "longI": "Estique os lábios como num sorriso e prolongue (sheep, seat).",
+      "shortU": "Curto, lábios levemente arredondados (book, good).",
+      "er": "Língua recuada e levemente curvada, lábios relaxados, sustente (bird, work, her).",
+      "finalConsonant": "Não engula o som final. Termine a palavra com clareza: cat termina em 't', cap em 'p', cab em 'b'."
+    }
+  },
+  "invite": {
+    "menu": "Convidar amigos",
+    "title": "Convidar amigos",
+    "headline": "Dê {{days}} dias de Pro, ganhe {{days}} dias",
+    "subline": "Quando um amigo se cadastra com o seu link, vocês dois ganham Pro grátis.",
+    "invitedCount_one": "{{count}} amigo entrou com o seu código",
+    "invitedCount_other": "{{count}} amigos entraram com o seu código",
+    "yourCode": "Seu código de convite",
+    "share": "Compartilhar link",
+    "copyLink": "Copiar link",
+    "copied": "Link copiado",
+    "copyFailed": "Não foi possível copiar. Compartilhe o código.",
+    "shareText": "Estou aprendendo vocabulário com o PolyLex. Cadastre-se pelo meu link e nós dois ganhamos {{days}} dias de Pro grátis:",
+    "guestHint": "Crie uma conta grátis para ter seu próprio código.",
+    "haveCode": "Recebeu um código de um amigo?",
+    "apply": "Aplicar código",
+    "redeemed": "Código aplicado: {{days}} dias de Pro liberados 🎉",
+    "loadFailed": "Não foi possível carregar seus convites. Tente mais tarde.",
+    "paywallOption": "Ou convide um amigo: vocês dois ganham 7 dias de Pro",
+    "terms": "Códigos valem para contas criadas nos últimos 14 dias. Um código por conta. Recompensas limitadas a 10 por mês.",
+    "errors": {
+      "INVALID_REFERRAL_CODE": "Esse código não existe. Confira e tente de novo.",
+      "REFERRAL_ALREADY_REDEEMED": "Você já usou um código de convite.",
+      "REFERRAL_WINDOW_EXPIRED": "Códigos de convite valem só para contas novas.",
+      "CANNOT_REFER_SELF": "Você não pode usar seu próprio código.",
+      "REFERRAL_REQUIRES_ACCOUNT": "Crie uma conta antes de usar um código.",
+      "UNKNOWN": "Algo deu errado. Tente de novo."
+    },
+    "registerBanner": "Você foi convidado! Cadastre-se e ganhe {{days}} dias de Pro grátis.",
+    "dashboardSub": "Ganhe Pro grátis"
+  },
+  "gym": {
+    "title": "Academia de pronúncia",
+    "menu": "Academia de pronúncia",
+    "menuSub": "Treine o ouvido",
+    "intro": "Ouça uma palavra e escolha qual foi. Treinar o ouvido para os sons do inglês que mais se confundem é o caminho mais rápido para pronunciá-los bem.",
+    "startHere": "Comece aqui",
+    "weakest": "Seu som mais fraco",
+    "train": "Treinar 10 palavras",
+    "allSounds": "Todos os pares de sons",
+    "new": "Novo",
+    "whichWord": "Qual palavra você ouviu?",
+    "replay": "Ouvir de novo",
+    "replaySlow": "Ouvir devagar",
+    "right": "Correto! 🎯",
+    "wrong": "Era \"{{word}}\". Ouça as duas:",
+    "next": "Próxima",
+    "finish": "Ver resultado",
+    "resultGreat": "{{correct}}/{{total}}: seu ouvido já distingue esse par. Passe para outro.",
+    "resultOk": "{{correct}}/{{total}}: quase lá. Mais uma rodada e fica firme.",
+    "resultLow": "{{correct}}/{{total}}: por enquanto esses sons parecem iguais para você. Ouça cada par devagar e tente de novo.",
+    "howTo": "Como dizer cada som",
+    "again": "Treinar de novo",
+    "otherSounds": "Outros sons",
+    "morePairs": "Ouça mais pares",
+    "hearSlow": "Ouvir \"{{word}}\" devagar",
+    "explain": {
+      "i-ee": {
+        "a": "\"i\" curto: rápido e relaxado, lábios soltos.",
+        "b": "\"i\" longo: estique o som, \"iii\", com os lábios abertos como num sorriso.",
+        "trick": "Ouça a duração: a palavra mais longa tem o \"i\" longo."
+      },
+      "th-s": {
+        "a": "\"th\": ponha a ponta da língua entre os dentes e sopre. Soa suave, como um sopro.",
+        "b": "\"s\" ou \"t\": a língua fica atrás dos dentes. \"s\" é um chiado agudo, \"t\" um estalo rápido.",
+        "trick": "Use um espelho: no \"th\" você vê a ponta da língua entre os dentes."
+      },
+      "dh-d": {
+        "a": "\"th\" sonoro: língua entre os dentes, com a voz ligada. Suave, dá para prolongar.",
+        "b": "\"d\": a língua toca atrás dos dentes de cima e solta.",
+        "trick": "Ouça: \"th\" é suave e prolongável, \"d\" é um estalo rápido."
+      },
+      "s-sh": {
+        "a": "\"s\": um chiado fino, agudo, como o \"s\" de \"sol\".",
+        "b": "\"sh\": projete os lábios como ao pedir silêncio, \"xiu\". Mais grave e cheio, como o \"ch\" de \"chá\".",
+        "trick": "O \"xiu\" de pedir silêncio é o \"sh\". O chiado fino é o \"s\"."
+      },
+      "l-r": {
+        "a": "\"l\": a ponta da língua toca logo atrás dos dentes de cima.",
+        "b": "\"r\": curve a língua para trás sem tocar em nada, lábios um pouco redondos. Sem vibrar.",
+        "trick": "\"l\" toca, \"r\" não toca em nada. O \"r\" soa mais redondo e escuro."
+      },
+      "finals": {
+        "a": "Final em p, t, k ou s: a palavra para curta e a vogal antes é rápida.",
+        "b": "Final em b, d, g ou z: a vogal antes é mais longa e o final tem voz, \"cab\" soa como \"ca-ab\".",
+        "trick": "Pista mais fácil: a palavra que soa mais longa termina em b, d, g ou z."
+      },
+      "ae-e": {
+        "a": "\"æ\": abra bem a boca como para \"a\", mas estique os lábios como para \"é\".",
+        "b": "\"e\": como o \"é\" de \"pé\", boca só meio aberta.",
+        "trick": "No \"æ\" o queixo desce bem mais, e o som fica mais aberto."
+      },
+      "v-b": {
+        "a": "\"v\": os dentes de cima encostam no lábio de baixo e vibram.",
+        "b": "\"b\" ou \"w\": os dois lábios se tocam e soltam (b), ou arredonde os lábios (w). Sem dentes no lábio.",
+        "trick": "Dente no lábio é \"v\". O \"v\" tem um zumbido leve, o \"b\" é um estalo."
+      },
+      "z-s": {
+        "a": "\"z\": como \"s\" mas zumbindo como uma abelha, \"zzz\". Toque a garganta para sentir.",
+        "b": "\"s\": só o ar chiando, sem vibrar a garganta.",
+        "trick": "A vogal antes do \"z\" também é mais longa: \"eyes\" é mais longo que \"ice\"."
+      },
+      "ch-sh": {
+        "a": "\"ch\": bloqueie o ar com a língua e solte um \"tch\" curto, como em \"tchau\".",
+        "b": "\"sh\": sem bloqueio, só um \"xiu\" suave e contínuo.",
+        "trick": "\"ch\" é uma explosão curta, \"sh\" é um sopro que dá para prolongar."
+      },
+      "u-oo": {
+        "a": "\"u\" curto: rápido, lábios só um pouco redondos.",
+        "b": "\"u\" longo: arredonde os lábios e estique, \"uuu\".",
+        "trick": "Ouça a duração: a palavra mais longa tem o \"u\" longo."
+      }
+    }
+  },
+  "videos": {
+    "tapToUnmute": "Toque para ativar o som"
+  },
+  "personalize": {
+    "title": "Perfil de aprendizagem",
+    "menu": "Perfil de aprendizagem",
+    "menuSub": "A IA lê como você aprende",
+    "aiSays": "Coach de IA · {{language}}",
+    "notEnoughData": "Você acabou de começar, então ainda não há dados suficientes. Revise mais alguns dias e a IA vai entender como você estuda, para que os próximos roteiros combinem mais com você.",
+    "aiPending": "A IA ainda não terminou a análise. Toque em \"Analisar de novo\" para tentar outra vez.",
+    "aiOff": "A análise por IA está desligada no momento. Os números abaixo continuam atualizados.",
+    "updated": "Atualizado {{time}}",
+    "refresh": "Analisar de novo",
+    "refreshing": "Analisando…",
+    "refreshFailed": "Não foi possível analisar de novo. Tente mais tarde.",
+    "loadFailed": "Não foi possível carregar seu perfil de aprendizagem",
+    "noPath": "Crie seu primeiro roteiro e estude alguns dias. Depois a IA vai entender como você aprende para que os próximos roteiros combinem com você.",
+    "stats": {
+      "activeDays": "Dias de estudo (30 dias)",
+      "words": "Palavras no baralho",
+      "accuracyDays": "Lembradas (últimos {{days}} dias)",
+      "due": "Palavras esperando revisão"
+    },
+    "strengths": "Pontos fortes",
+    "focus": "Foque em",
+    "nextSteps": "O que fazer agora",
+    "byExercise": "Lembradas por tipo de exercício",
+    "byExerciseNote": "O app escolhe o exercício de cada palavra pelo quanto você a conhece. Os tipos mais difíceis só aparecem quando você já conhece bem a palavra.",
+    "modes": {
+      "flashcard": "Virar cartões",
+      "reverse": "Do significado à palavra",
+      "type_answer": "Digitar a palavra",
+      "context": "Completar a frase",
+      "listening": "Ouvir e reconhecer",
+      "shadowing": "Repetir em voz alta"
+    },
+    "weakWords": "Palavras que você sempre esquece",
+    "nextPath": "Seu próximo roteiro será ajustado",
+    "toRoadmap": "Ir para o Roteiro",
+    "fitTitle": "Por que este roteiro combina com você",
+    "previewTitle": "Este roteiro será ajustado para você",
+    "seeProfile": "Ver perfil de aprendizagem",
+    "pos": {
+      "noun": "Substantivos",
+      "verb": "Verbos",
+      "adjective": "Adjetivos",
+      "adverb": "Advérbios",
+      "phrase": "Expressões"
+    },
+    "reasons": {
+      "new_learner": "Você está começando, então este roteiro usa a configuração padrão. Estude mais alguns dias e os próximos roteiros vão combinar mais com você.",
+      "level_up": "Você lembra {{accuracy}}% das palavras de nível {{from}}, então este roteiro começa no {{to}}.",
+      "level_steady": "Mantendo o nível {{level}}, onde você lembra {{accuracy}}% das palavras.",
+      "level_down": "As palavras de nível {{from}} ainda são difíceis ({{accuracy}}% lembradas), então o roteiro começa mais leve, no {{to}}.",
+      "smaller_stages": "Menos palavras por etapa (você lembra {{accuracy}}%), para fixar cada parte.",
+      "bigger_stages": "Você lembra bem ({{accuracy}}%) e estuda com regularidade, então cada etapa tem mais palavras.",
+      "fewer_stages": "Um roteiro mais curto, no seu ritmo.",
+      "recycle_weak_words": "{{count}} palavras que você sempre esquece voltam neste roteiro:",
+      "own_interests": "O roteiro dá preferência aos temas do seu interesse, com base em {{count}} palavras que você mesmo adicionou.",
+      "weak_listening": "Reconhecer palavras de ouvido é difícil para você ({{accuracy}}%): palavras de som parecido ficam em etapas diferentes.",
+      "weak_spelling": "Digitar palavras de memória é difícil para você ({{accuracy}}%): palavras mais fáceis de escrever têm preferência.",
+      "weak_part_of_speech": "{{pos}} são mais difíceis de lembrar ({{accuracy}}%), então cada um ganha um exemplo do uso mais comum.",
+      "returning_after_break": "Bem-vindo de volta depois de {{days}} dias! A primeira etapa é um aquecimento leve.",
+      "recent_progress": "Você está melhorando: {{now}}% lembradas nos últimos {{days}} dias (antes {{before}}%), então este roteiro se baseia nos seus resultados mais recentes.",
+      "review_backlog": "Você tem {{count}} palavras esperando revisão, então cada etapa tem menos palavras novas. Revisar parte delas antes vai ajudar você a lembrar por mais tempo."
+    }
   }
 }

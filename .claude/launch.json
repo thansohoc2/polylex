@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "export PATH=$HOME/.nvm/versions/node/v23.11.1/bin:$PATH; cd polylex-global/apps/backend && npx nest start"],
+      "port": 8000
+    },
+    {
+      "name": "frontend",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "export PATH=$HOME/.nvm/versions/node/v23.11.1/bin:$PATH; cd polylex-global && npm run build:shared >/dev/null && cd apps/frontend && npx vite --port 5173"],
+      "port": 5173
+    }
+  ]
+}

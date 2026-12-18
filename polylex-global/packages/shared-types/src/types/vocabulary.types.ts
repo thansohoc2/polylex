@@ -43,6 +43,41 @@ export interface SpeechRecognitionResult {
   transcript: string;
   confidence: number;
   accuracyPercent: number;
+  /** Present when a pronunciation-assessment provider scored the audio. */
+  assessment?: PronunciationAssessment;
+}
+
+export type PronunciationErrorType =
+  | 'None'
+  | 'Mispronunciation'
+  | 'Omission'
+  | 'Insertion'
+  | 'UnexpectedBreak'
+  | 'MissingBreak'
+  | 'Monotone';
+
+export interface PhonemeScore {
+  /** IPA symbol for English, provider symbol otherwise. */
+  phoneme: string;
+  accuracy: number;
+}
+
+export interface WordPronunciation {
+  word: string;
+  accuracy: number;
+  errorType: PronunciationErrorType;
+  phonemes: PhonemeScore[];
+}
+
+/** Sound-by-sound pronunciation scores (0-100). */
+export interface PronunciationAssessment {
+  provider: 'azure';
+  pronunciation: number;
+  accuracy: number;
+  fluency: number;
+  completeness: number;
+  prosody: number | null;
+  words: WordPronunciation[];
 }
 
 export interface VocabularyTranslationDto {

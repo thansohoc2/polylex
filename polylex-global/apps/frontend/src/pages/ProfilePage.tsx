@@ -412,6 +412,10 @@ export default function ProfilePage() {
           </h3>
           <div className="bg-[var(--color-card)] rounded-[var(--radius-card)] shadow-soft overflow-hidden divide-y divide-[var(--color-line)]">
             {[
+              { label: t('personalize.menu'), icon: '🧭', path: '/learning-profile' },
+              { label: t('billing.planMenu'), icon: '💎', path: '/plan' },
+              { label: t('invite.menu'), icon: '🎁', path: '/invite' },
+              { label: t('gym.menu'), icon: '🎧', path: '/pronunciation-gym' },
               { label: t('profile.libraryMenu'), icon: '📚', path: '/vocabulary' },
               { label: t('profile.analyticsMenu'), icon: '📊', path: '/analytics' },
               { label: t('profile.leaderboardMenu'), icon: '🏆', path: '/leaderboard' },

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { track } from '@/lib/analytics';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
@@ -185,6 +186,7 @@ export default function ReviewPage() {
       setPathTitle(response.pathTitle);
       setCurrentPathStageId(response.currentPathStageId);
       setPhase(q.length > 0 ? 'card' : 'idle');
+      if (q.length > 0) track('review_session_started', { size: q.length, source: filter ?? (userPathId ? 'path' : 'due') });
       setCurrent(0);
       // Pre-warm audio for the first 3 items to reduce click-to-play latency on iOS
       q.slice(0, 3).forEach((item) => {
@@ -287,6 +289,7 @@ export default function ReviewPage() {
       const next = current + 1;
       if (next >= workingQueue.length) {
         setPhase('done');
+        track('review_session_completed', { size: workingQueue.length });
       } else {
         setCurrent(next);
         // Pre-warm the item after next so audio is ready 2 flips ahead

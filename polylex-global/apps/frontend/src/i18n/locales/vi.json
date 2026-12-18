@@ -60,12 +60,30 @@
     "appTagline": "{{appName}} · Học ngôn ngữ",
     "developedBy": "Phát triển bởi {{name}}",
     "faq": {
-      "addWord": { "question": "Làm thế nào để thêm từ mới?", "answer": "Nhấn nút + ở trang Từ vựng, nhập từ và có thể chọn làm giàu bằng AI để tự động điền định nghĩa và ví dụ." },
-      "review": { "question": "Hệ thống ôn tập hoạt động thế nào?", "answer": "{{appName}} dùng phương pháp lặp lại ngắt quãng. Từ sẽ xuất hiện lại sớm hơn nếu khó nhớ và muộn hơn nếu dễ nhớ." },
-      "language": { "question": "Làm thế nào để đổi ngôn ngữ mẹ đẻ?", "answer": "Mở Hồ sơ, chọn ngôn ngữ mẹ đẻ rồi lưu cài đặt." },
-      "deleteAccount": { "question": "Làm thế nào để xóa tài khoản?", "answer": "Mở Hồ sơ và chọn Xóa tài khoản để xóa vĩnh viễn tài khoản cùng dữ liệu." },
-      "socialLogin": { "question": "Không thể đăng nhập bằng Google hoặc Apple", "answer": "Hãy kiểm tra kết nối mạng. Trên iOS, bảo đảm Chuỗi khóa iCloud đã bật cho Đăng nhập bằng Apple. Liên hệ hỗ trợ nếu lỗi vẫn tiếp diễn." },
-      "offline": { "question": "Tôi có thể dùng PolyLex ngoại tuyến không?", "answer": "Một số nội dung đã lưu có thể dùng từ bộ nhớ đệm. Làm giàu bằng AI và âm thanh chuyển văn bản thành giọng nói cần kết nối mạng." }
+      "addWord": {
+        "question": "Làm thế nào để thêm từ mới?",
+        "answer": "Nhấn nút + ở trang Từ vựng, nhập từ và có thể chọn làm giàu bằng AI để tự động điền định nghĩa và ví dụ."
+      },
+      "review": {
+        "question": "Hệ thống ôn tập hoạt động thế nào?",
+        "answer": "{{appName}} dùng phương pháp lặp lại ngắt quãng. Từ sẽ xuất hiện lại sớm hơn nếu khó nhớ và muộn hơn nếu dễ nhớ."
+      },
+      "language": {
+        "question": "Làm thế nào để đổi ngôn ngữ mẹ đẻ?",
+        "answer": "Mở Hồ sơ, chọn ngôn ngữ mẹ đẻ rồi lưu cài đặt."
+      },
+      "deleteAccount": {
+        "question": "Làm thế nào để xóa tài khoản?",
+        "answer": "Mở Hồ sơ và chọn Xóa tài khoản để xóa vĩnh viễn tài khoản cùng dữ liệu."
+      },
+      "socialLogin": {
+        "question": "Không thể đăng nhập bằng Google hoặc Apple",
+        "answer": "Hãy kiểm tra kết nối mạng. Trên iOS, bảo đảm Chuỗi khóa iCloud đã bật cho Đăng nhập bằng Apple. Liên hệ hỗ trợ nếu lỗi vẫn tiếp diễn."
+      },
+      "offline": {
+        "question": "Tôi có thể dùng PolyLex ngoại tuyến không?",
+        "answer": "Một số nội dung đã lưu có thể dùng từ bộ nhớ đệm. Làm giàu bằng AI và âm thanh chuyển văn bản thành giọng nói cần kết nối mạng."
+      }
     }
   },
   "a11y": {
@@ -292,7 +310,8 @@
     "generating": "🤖 AI đang tạo lộ trình… (30–60 giây)",
     "generate": "🤖 Tạo lộ trình",
     "created": "🎉 Lộ trình đã được tạo!",
-    "failed": "Có lỗi xảy ra khi tạo lộ trình"
+    "failed": "Có lỗi xảy ra khi tạo lộ trình",
+    "activePathExists": "Bạn đã có lộ trình đang học cho ngôn ngữ này. Hoàn tất nó trước khi tạo mới."
   },
   "analytics": {
     "title": "Phân tích",
@@ -435,5 +454,256 @@
     "playAll": "▶ Phát tất cả",
     "stopAll": "⏹ Dừng",
     "backBtn": "← Quay lại"
+  },
+  "billing": {
+    "title": "Học không giới hạn với Pro",
+    "planTitle": "Gói của bạn",
+    "planMenu": "Gói & lượt dùng",
+    "limitReached": "Bạn đã dùng hết lượt {{feature}} miễn phí hôm nay",
+    "priceMonthly": "{{price}} / tháng",
+    "priceYearly": "hoặc {{price}} / năm (tiết kiệm hơn 45%)",
+    "benefits": {
+      "unlimitedAi": "Phân tích từ, câu ví dụ và mẹo ghi nhớ bằng AI không giới hạn",
+      "pronunciation": "Chấm phát âm từng âm, chỉ ra lỗi và cách sửa",
+      "paths": "Thêm lộ trình AI, hội thoại và truyện ngắn",
+      "support": "Ủng hộ một đội nhỏ độc lập phát triển PolyLex"
+    },
+    "storeComingSoon": "Mua Pro ngay trong app sẽ sớm có. Gói Pro mua trên web dùng được trên mọi thiết bị.",
+    "ctaGuest": "Tạo tài khoản miễn phí để tiếp tục",
+    "ctaUpgrade": "Nâng cấp Pro",
+    "ctaContact": "Liên hệ để nâng cấp",
+    "freeReminder": "Ôn tập và sổ từ vựng luôn miễn phí. Lượt dùng AI làm mới mỗi ngày.",
+    "currentPlan": "Gói hiện tại",
+    "tiers": {
+      "DEMO": "Khách",
+      "FREE": "Miễn phí",
+      "PRO": "Pro"
+    },
+    "renewsOn": "Hiệu lực đến {{date}}",
+    "lifetime": "Trọn đời",
+    "freeTagline": "Học cốt lõi miễn phí. Tính năng AI có lượt dùng mỗi ngày.",
+    "todayUsage": "Lượt AI hôm nay",
+    "resetsDaily": "Lượt dùng làm mới lúc 0 giờ theo múi giờ của bạn.",
+    "seePro": "Xem Pro có gì",
+    "loadFailed": "Không tải được thông tin gói. Vui lòng thử lại.",
+    "features": {
+      "ai_word_analysis": "phân tích từ",
+      "ai_context_sentence": "câu ví dụ AI",
+      "ai_memory_hint": "mẹo ghi nhớ",
+      "speech_assessment": "chấm phát âm",
+      "tts_preview": "nghe thử giọng đọc",
+      "quick_note": "ghi chú nhanh",
+      "path_generate": "tạo lộ trình mới"
+    },
+    "upgradeSupport": "Muốn dùng Pro? Gửi cho chúng tôi email tài khoản và gói bạn chọn, chúng tôi kích hoạt ngay khi xác nhận thanh toán."
+  },
+  "pronunciation": {
+    "missed": "bỏ sót",
+    "soundsOf": "Các âm của {{word}}",
+    "metrics": {
+      "accuracy": "Độ chuẩn",
+      "fluency": "Trôi chảy",
+      "completeness": "Đầy đủ",
+      "prosody": "Ngữ điệu"
+    },
+    "tips": {
+      "thVoiceless": "Đặt đầu lưỡi nhẹ giữa hai hàm răng rồi thổi hơi ra, không rung cổ họng. Đừng đọc thành 't' hay 's' (think, không phải 'tink').",
+      "thVoiced": "Lưỡi giữa hai hàm răng như âm 'th' trong think, nhưng rung cổ họng (this, that). Đừng đọc thành 'đ' hay 'd'.",
+      "sh": "Chu tròn môi đẩy ra trước, lưỡi lùi về sau, thổi 'sh' kéo dài, nhẹ hơn 's' (she, ship).",
+      "zh": "Khẩu hình như 'sh' nhưng rung cổ họng, như âm giữa của 'measure', 'vision'.",
+      "ch": "Lưỡi chặn hơi rồi bật ra thành 'sh' thật nhanh: 't' + 'sh' (church, cheap). Khác với 'ch' tiếng Việt.",
+      "j": "Như 'ch' nhưng rung cổ họng: 'd' + 'zh' (job, judge).",
+      "z": "Như 's' nhưng rung cổ họng. Đặt tay lên cổ sẽ thấy rung (zoo, is, was). Người Việt hay đọc thành 'd' hoặc 's'.",
+      "v": "Răng trên chạm nhẹ môi dưới rồi rung. Đừng mím hai môi như 'b' hay bỏ qua âm này.",
+      "r": "Cong đầu lưỡi về sau, không chạm vòm miệng, môi hơi tròn. Không rung lưỡi như 'r' tiếng Việt.",
+      "l": "Đầu lưỡi chạm nướu sau răng trên. Ở cuối từ vẫn giữ lưỡi chạm lên (feel, all), đừng nuốt mất.",
+      "ae": "Mở miệng rộng, kéo môi sang hai bên, âm nằm giữa 'e' và 'a' (cat, bad, man).",
+      "shortI": "Ngắn và thả lỏng, môi không kéo căng (ship, sit). Ngắn hơn 'i' dài.",
+      "longI": "Kéo môi như đang cười và giữ âm dài hơn (sheep, seat).",
+      "shortU": "Ngắn, môi tròn nhẹ (book, good). Ngắn hơn 'u' trong food.",
+      "er": "Lưỡi lùi và cong nhẹ, môi thả lỏng, giữ hơi (bird, work, her). Không đọc thành 'ơ' ngắn.",
+      "finalConsonant": "Đừng nuốt âm cuối, lỗi phổ biến nhất của người Việt. Kết thúc rõ: cat có 't', cap có 'p', cab có 'b'."
+    }
+  },
+  "invite": {
+    "menu": "Mời bạn bè",
+    "title": "Mời bạn bè",
+    "headline": "Tặng {{days}} ngày Pro, nhận {{days}} ngày",
+    "subline": "Khi bạn bè đăng ký bằng link của bạn, cả hai cùng được Pro miễn phí.",
+    "invitedCount_one": "{{count}} người bạn đã tham gia bằng mã của bạn",
+    "invitedCount_other": "{{count}} người bạn đã tham gia bằng mã của bạn",
+    "yourCode": "Mã mời của bạn",
+    "share": "Chia sẻ link mời",
+    "copyLink": "Sao chép link",
+    "copied": "Đã sao chép link",
+    "copyFailed": "Không sao chép được. Hãy gửi mã cho bạn bè.",
+    "shareText": "Mình đang học từ vựng với PolyLex. Đăng ký qua link của mình để cả hai cùng nhận {{days}} ngày Pro miễn phí:",
+    "guestHint": "Tạo tài khoản miễn phí để có mã mời riêng.",
+    "haveCode": "Bạn có mã từ bạn bè?",
+    "apply": "Áp dụng mã",
+    "redeemed": "Đã áp dụng mã: mở khóa {{days}} ngày Pro 🎉",
+    "loadFailed": "Không tải được thông tin mời. Thử lại sau nhé.",
+    "paywallOption": "Hoặc mời bạn bè: cả hai cùng nhận 7 ngày Pro",
+    "terms": "Mã chỉ dùng cho tài khoản tạo trong 14 ngày gần đây. Mỗi tài khoản dùng một mã. Phần thưởng giới thiệu tối đa 10 lần mỗi tháng.",
+    "errors": {
+      "INVALID_REFERRAL_CODE": "Mã không tồn tại. Kiểm tra lại nhé.",
+      "REFERRAL_ALREADY_REDEEMED": "Bạn đã dùng một mã mời rồi.",
+      "REFERRAL_WINDOW_EXPIRED": "Mã mời chỉ dùng cho tài khoản mới.",
+      "CANNOT_REFER_SELF": "Bạn không thể dùng mã của chính mình.",
+      "REFERRAL_REQUIRES_ACCOUNT": "Hãy tạo tài khoản trước khi dùng mã.",
+      "UNKNOWN": "Có lỗi xảy ra. Thử lại nhé."
+    },
+    "registerBanner": "Bạn được mời! Đăng ký để nhận {{days}} ngày Pro miễn phí.",
+    "dashboardSub": "Nhận Pro miễn phí"
+  },
+  "gym": {
+    "title": "Phòng gym phát âm",
+    "menu": "Gym phát âm",
+    "menuSub": "Luyện tai nghe",
+    "intro": "Nghe một từ rồi chọn đúng từ đó. Luyện tai phân biệt các âm tiếng Anh mà người Việt hay nhầm là cách nhanh nhất để bắt đầu nói đúng.",
+    "startHere": "Bắt đầu từ đây",
+    "weakest": "Âm bạn yếu nhất",
+    "train": "Luyện 10 từ",
+    "allSounds": "Tất cả cặp âm",
+    "new": "Mới",
+    "whichWord": "Bạn nghe thấy từ nào?",
+    "replay": "Nghe lại",
+    "replaySlow": "Nghe chậm",
+    "right": "Chính xác! 🎯",
+    "wrong": "Đó là \"{{word}}\". Nghe cả hai nhé:",
+    "next": "Tiếp",
+    "finish": "Xem kết quả",
+    "resultGreat": "{{correct}}/{{total}}: tai bạn đã phân biệt được cặp này. Chuyển sang cặp khác nhé.",
+    "resultOk": "{{correct}}/{{total}}: sắp được rồi. Thêm một lượt nữa là chắc.",
+    "resultLow": "{{correct}}/{{total}}: hai âm này hiện nghe còn giống nhau với bạn. Nghe chậm từng cặp rồi thử lại nhé.",
+    "howTo": "Cách đọc hai âm",
+    "again": "Luyện lại",
+    "otherSounds": "Âm khác",
+    "morePairs": "Nghe thêm các cặp khác",
+    "hearSlow": "Nghe chậm \"{{word}}\"",
+    "explain": {
+      "i-ee": {
+        "a": "\"i\" ngắn: đọc nhanh và gọn, miệng thả lỏng, giống \"i\" trong \"ít\".",
+        "b": "\"i\" dài: kéo dài \"iii\", môi kéo sang hai bên như đang cười.",
+        "trick": "Mẹo nghe: từ nào kéo dài hơn là \"i\" dài."
+      },
+      "th-s": {
+        "a": "\"th\": thè đầu lưỡi ra giữa hai hàm răng rồi thổi hơi. Tiếng nghe mềm như gió, không sắc.",
+        "b": "\"s\" hoặc \"t\": lưỡi giấu sau răng. \"s\" xì sắc như \"x\" trong \"xa\", \"t\" là một tiếng bật gọn.",
+        "trick": "Mẹo: soi gương khi nói \"th\", phải thấy đầu lưỡi ló ra giữa hai hàm răng."
+      },
+      "dh-d": {
+        "a": "\"th\" có tiếng: thè đầu lưỡi ra giữa hai hàm răng và phát ra tiếng, nghe êm và kéo được.",
+        "b": "\"d\": lưỡi chạm sau răng trên rồi bật ra, gần giống \"đ\" tiếng Việt.",
+        "trick": "Mẹo nghe: \"th\" nghe êm và kéo dài được, \"d\" là một tiếng bật gọn."
+      },
+      "s-sh": {
+        "a": "\"s\": giống \"x\" trong \"xa\", tiếng xì nhỏ, sắc và cao.",
+        "b": "\"sh\": chu môi ra trước như khi \"suỵt\" bảo người khác im lặng. Tiếng trầm và dày hơn.",
+        "trick": "Mẹo: tiếng \"suỵt\" chính là \"sh\". Tiếng xì nhỏ và cao là \"s\"."
+      },
+      "l-r": {
+        "a": "\"l\": giống \"l\" tiếng Việt, đầu lưỡi chạm lên phía sau răng trên.",
+        "b": "\"r\": cong lưỡi ra sau, lưỡi không chạm vào đâu, môi hơi tròn. Không rung lưỡi như \"r\" tiếng Việt.",
+        "trick": "Mẹo: \"l\" thì lưỡi chạm lên trên, \"r\" thì lưỡi không chạm gì. \"r\" nghe tròn và hơi ồm."
+      },
+      "finals": {
+        "a": "Âm cuối p, t, k, s: dừng gọn, phần trước đọc ngắn, giống \"cáp\", \"bét\", \"bắc\".",
+        "b": "Âm cuối b, d, g, z: phần trước kéo dài hơn, cuối từ có tiếng nhẹ, ví dụ \"cab\" nghe như \"ca-ab\".",
+        "trick": "Mẹo nghe dễ nhất: từ nào nghe dài hơn là từ kết thúc bằng b, d, g hoặc z."
+      },
+      "ae-e": {
+        "a": "\"æ\": há miệng thật to như đọc \"a\" nhưng kéo môi sang hai bên như đọc \"e\". Nghe giống \"e\" pha \"a\".",
+        "b": "\"e\": giống \"e\" trong \"em\", miệng chỉ mở vừa.",
+        "trick": "Mẹo: đọc \"æ\" thì cằm hạ thấp hơn hẳn, nghe rộng và \"bè\" hơn."
+      },
+      "v-b": {
+        "a": "\"v\": răng trên chạm nhẹ môi dưới rồi phát ra tiếng, môi dưới hơi rung.",
+        "b": "\"b\" hoặc \"w\": hai môi chạm nhau rồi bật ra (b), hoặc chu tròn môi (w). Răng không chạm môi.",
+        "trick": "Mẹo: có răng chạm môi là \"v\". Nghe \"v\" có tiếng rè nhẹ, còn \"b\" là một tiếng bật."
+      },
+      "z-s": {
+        "a": "\"z\": như \"s\" nhưng có tiếng rung, như tiếng ong bay \"zzz\". Đặt tay lên cổ sẽ thấy rung.",
+        "b": "\"s\": chỉ có tiếng xì của hơi, cổ không rung, giống \"x\" trong \"xa\".",
+        "trick": "Mẹo nghe: phần trước \"z\" cũng dài hơn, \"eyes\" kéo dài hơn \"ice\"."
+      },
+      "ch-sh": {
+        "a": "\"ch\": lưỡi chặn hơi rồi bật ra một tiếng \"tch\" ngắn, như tiếng hắt xì.",
+        "b": "\"sh\": không chặn, chỉ thổi hơi êm và đều như \"suỵt\".",
+        "trick": "Mẹo: \"ch\" là một tiếng nổ ngắn, \"sh\" là tiếng gió kéo dài được."
+      },
+      "u-oo": {
+        "a": "\"u\" ngắn: đọc nhanh và gọn, môi chỉ hơi tròn, nghe gần giữa \"ư\" và \"u\".",
+        "b": "\"u\" dài: chu tròn môi và kéo dài \"uuu\".",
+        "trick": "Mẹo nghe: từ nào kéo dài hơn là \"u\" dài."
+      }
+    }
+  },
+  "videos": {
+    "tapToUnmute": "Bấm để bật tiếng"
+  },
+  "personalize": {
+    "title": "Hồ sơ học tập",
+    "menu": "Hồ sơ học tập",
+    "menuSub": "AI phân tích cách bạn học",
+    "aiSays": "AI nhận xét · {{language}}",
+    "notEnoughData": "Bạn mới bắt đầu nên chưa đủ dữ liệu để nhận xét. Ôn tập vài ngày nữa, AI sẽ hiểu cách bạn học và các lộ trình sau sẽ vừa với bạn hơn.",
+    "aiPending": "AI chưa phân tích xong. Bấm \"Phân tích lại\" để thử lại.",
+    "aiOff": "Phân tích bằng AI đang tạm tắt. Các con số bên dưới vẫn được cập nhật.",
+    "updated": "Cập nhật {{time}}",
+    "refresh": "Phân tích lại",
+    "refreshing": "Đang phân tích…",
+    "refreshFailed": "Chưa phân tích lại được. Thử lại sau nhé.",
+    "loadFailed": "Không tải được hồ sơ học tập",
+    "noPath": "Tạo lộ trình đầu tiên và học vài ngày, AI sẽ phân tích cách bạn học để các lộ trình sau vừa với bạn.",
+    "stats": {
+      "activeDays": "Ngày học (30 ngày)",
+      "words": "Từ trong bộ ôn",
+      "accuracyDays": "Tỉ lệ nhớ ({{days}} ngày gần đây)",
+      "due": "Từ đang chờ ôn"
+    },
+    "strengths": "Điểm mạnh",
+    "focus": "Nên tập trung",
+    "nextSteps": "Việc nên làm tiếp",
+    "byExercise": "Tỉ lệ nhớ theo dạng bài",
+    "byExerciseNote": "App tự chọn dạng bài theo mức bạn nhớ từng từ. Dạng khó chỉ xuất hiện khi bạn đã khá quen từ đó.",
+    "modes": {
+      "flashcard": "Lật thẻ",
+      "reverse": "Nhìn nghĩa, nhớ từ",
+      "type_answer": "Tự gõ từ",
+      "context": "Điền từ vào câu",
+      "listening": "Nghe và nhận ra từ",
+      "shadowing": "Nói theo"
+    },
+    "weakWords": "Từ bạn hay quên",
+    "nextPath": "Lộ trình tiếp theo sẽ được điều chỉnh",
+    "toRoadmap": "Đến Lộ trình",
+    "fitTitle": "Vì sao lộ trình này hợp với bạn",
+    "previewTitle": "Lộ trình này sẽ được điều chỉnh cho bạn",
+    "seeProfile": "Xem hồ sơ học tập",
+    "pos": {
+      "noun": "Danh từ",
+      "verb": "Động từ",
+      "adjective": "Tính từ",
+      "adverb": "Trạng từ",
+      "phrase": "Cụm từ"
+    },
+    "reasons": {
+      "new_learner": "Bạn mới bắt đầu nên lộ trình dùng cấu hình chuẩn. Học thêm vài ngày, các lộ trình sau sẽ vừa với bạn hơn.",
+      "level_up": "Bạn nhớ {{accuracy}}% từ trình độ {{from}}, nên lộ trình bắt đầu từ {{to}}.",
+      "level_steady": "Giữ ở trình độ {{level}}, nơi bạn đang nhớ {{accuracy}}% từ.",
+      "level_down": "Từ trình độ {{from}} còn khó với bạn (nhớ {{accuracy}}%), nên lộ trình bắt đầu nhẹ hơn từ {{to}}.",
+      "smaller_stages": "Mỗi chặng ít từ hơn (bạn đang nhớ {{accuracy}}%), để học chắc từng phần.",
+      "bigger_stages": "Bạn nhớ tốt ({{accuracy}}%) và học đều, nên mỗi chặng nhiều từ hơn.",
+      "fewer_stages": "Lộ trình ngắn hơn, vừa với nhịp học của bạn.",
+      "recycle_weak_words": "{{count}} từ bạn hay quên được đưa lại vào lộ trình:",
+      "own_interests": "Lộ trình ưu tiên những chủ đề bạn quan tâm, dựa trên {{count}} từ bạn tự thêm.",
+      "weak_listening": "Bạn nghe nhận ra từ còn khó ({{accuracy}}%): các từ nghe giống nhau được tách ra các chặng khác nhau.",
+      "weak_spelling": "Tự gõ từ còn khó với bạn ({{accuracy}}%): ưu tiên từ có cách viết dễ nhớ.",
+      "weak_part_of_speech": "{{pos}} khó nhớ hơn với bạn ({{accuracy}}%), nên mỗi từ loại này đều có câu ví dụ theo cách dùng phổ biến.",
+      "returning_after_break": "Chào mừng bạn trở lại sau {{days}} ngày! Chặng đầu là chặng khởi động nhẹ nhàng.",
+      "recent_progress": "Bạn đang tiến bộ rõ: {{days}} ngày gần đây nhớ {{now}}% (trước đó {{before}}%), nên lộ trình dựa trên kết quả mới nhất.",
+      "review_backlog": "Bạn đang có {{count}} từ chờ ôn, nên mỗi chặng ít từ mới hơn. Ôn bớt các từ đó trước sẽ giúp bạn nhớ lâu hơn."
+    }
   }
 }

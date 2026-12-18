@@ -16,6 +16,20 @@ import { TokenPair } from '@polylex/shared-types';
 
 type SocialProviderEnum = 'GOOGLE' | 'APPLE' | 'FACEBOOK' | 'ZALO';
 
+interface VerifiedSocialIdentity {
+  providerId: string;
+  email: string | null;
+  /** True only when the provider asserts the address was verified. */
+  emailVerified: boolean;
+  displayName: string | null;
+  avatarUrl: string | null;
+}
+
+/** Emails are compared case-insensitively and stored trimmed + lower-case. */
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
@@ -28,8 +42,10 @@ export class AuthService {
   ) {}
 
   async register(dto: RegisterDto): Promise<TokenPair> {
-    const existing = await this.prisma.user.findUnique({
-      where: { email: dto.email },
+    const email = normalizeEmail(dto.email);
+    const existing = await this.prisma.user.findFirst({
+      where: { email: { equals: email, mode: 'insensitive' } },
+      select: { id: true },
     });
     if (existing) {
       throw new ConflictException('Email already registered');
@@ -48,7 +64,7 @@ export class AuthService {
 
     const user = await this.prisma.user.create({
       data: {
-        email: dto.email,
+        email,
         passwordHash,
         displayName: dto.displayName,
         nativeLanguageId: language.id,
@@ -76,8 +92,9 @@ export class AuthService {
   }
 
   async login(dto: LoginDto): Promise<TokenPair> {
-    const user = await this.prisma.user.findUnique({
-      where: { email: dto.email },
+    // Case-insensitive: older accounts may have been stored with capitals.
+    const user = await this.prisma.user.findFirst({
+      where: { email: { equals: normalizeEmail(dto.email), mode: 'insensitive' } },
     });
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
@@ -244,7 +261,10 @@ export class AuthService {
     if (!providerId) {
       throw new UnauthorizedException('Invalid social token');
     }
-    const email = verified.email ?? sdkProfile?.email ?? null;
+    // Only a provider-verified email may identify an existing account. The
+    // Zalo SDK profile is supplied by the client and is never trusted for it.
+    const verifiedEmail = verified.emailVerified && verified.email ? normalizeEmail(verified.email) : null;
+    const reportedEmail = verified.email ?? sdkProfile?.email ?? null;
     const displayName = verified.displayName ?? sdkProfile?.displayName ?? null;
     const avatarUrl = verified.avatarUrl ?? sdkProfile?.avatarUrl ?? null;
 
@@ -275,12 +295,16 @@ export class AuthService {
     }
 
     // Try to find user by email (account linking)
-    let user = email ? await this.prisma.user.findUnique({ where: { email } }) : null;
+    let user = verifiedEmail
+      ? await this.prisma.user.findFirst({
+          where: { email: { equals: verifiedEmail, mode: 'insensitive' } },
+        })
+      : null;
     let isNewUser = false;
 
     if (!user) {
       isNewUser = true;
-      const fallbackName = displayName ?? (email ? email.split('@')[0] : 'PolyLex User');
+      const fallbackName = displayName ?? (reportedEmail ? reportedEmail.split('@')[0] : 'PolyLex User');
       let nativeLangId: string | null = null;
       if (dto.nativeLanguageCode) {
         const lang = await this.prisma.language.findUnique({
@@ -291,7 +315,8 @@ export class AuthService {
       try {
         user = await this.prisma.user.create({
           data: {
-            email: email ?? `social_${dto.provider}_${providerId}@polylex.internal`,
+            // Unverified addresses must not claim the email (it could be someone else's).
+            email: verifiedEmail ?? `social_${dto.provider}_${providerId}@polylex.internal`,
             passwordHash: null,
             displayName: fallbackName,
             nativeLanguageId: nativeLangId,
@@ -312,7 +337,7 @@ export class AuthService {
         userId: user.id,
         provider: dto.provider.toUpperCase() as SocialProviderEnum,
         providerId,
-        email,
+        email: reportedEmail,
         displayName,
         avatarUrl,
       },
@@ -332,74 +357,146 @@ export class AuthService {
     return { ...tokens, isNewUser };
   }
 
+  private configuredList(...keys: string[]): string[] {
+    return keys
+      .flatMap((key) => (this.config.get<string>(key) ?? '').split(','))
+      .map((v) => v.trim())
+      .filter(Boolean);
+  }
+
+  /**
+   * Verifies a provider token and returns the provider identity.
+   *
+   * Every branch checks that the token was issued *for PolyLex* (audience /
+   * app id). Without that, a token a user granted to any other app could be
+   * replayed here to sign in as them. emailVerified is true only when the
+   * provider asserts the address was verified; only then may it be used to
+   * link to an existing PolyLex account.
+   */
   private async verifySocialToken(
     provider: 'google' | 'apple' | 'facebook' | 'zalo',
     token: string,
-  ): Promise<{ providerId: string; email: string | null; displayName: string | null; avatarUrl: string | null }> {
+  ): Promise<VerifiedSocialIdentity> {
     if (provider === 'google') {
+      const clientIds = this.configuredList(
+        'GOOGLE_CLIENT_ID_WEB',
+        'GOOGLE_CLIENT_ID_IOS',
+        'GOOGLE_CLIENT_ID_ANDROID',
+      );
       // JWT id_token has exactly 3 parts (header.payload.signature)
       const isIdToken = token.split('.').length === 3;
 
       if (isIdToken) {
-        // Native (Capacitor GoogleAuth) sends id_token — verify cryptographically
+        // Native (Capacitor GoogleAuth) sends id_token: verify signature + audience
         const { OAuth2Client } = await import('google-auth-library');
-        const clientIds = [
-          this.config.get<string>('GOOGLE_CLIENT_ID_WEB'),
-          this.config.get<string>('GOOGLE_CLIENT_ID_IOS'),
-          this.config.get<string>('GOOGLE_CLIENT_ID_ANDROID'),
-        ].filter(Boolean) as string[];
         const client = new OAuth2Client();
-        const ticket = await client.verifyIdToken({ idToken: token, audience: clientIds });
+        const ticket = await client
+          .verifyIdToken({ idToken: token, audience: clientIds })
+          .catch(() => {
+            throw new UnauthorizedException('Invalid Google token');
+          });
         const payload = ticket.getPayload()!;
         return {
           providerId: payload.sub,
           email: payload.email ?? null,
+          emailVerified: payload.email_verified === true,
           displayName: payload.name ?? null,
           avatarUrl: payload.picture ?? null,
         };
-      } else {
-        // Web (initTokenClient popup) sends access_token — fetch userinfo from Google
-        const { data } = await this.http.axiosRef.get<{
-          sub: string;
-          email?: string;
-          name?: string;
-          picture?: string;
-        }>('https://www.googleapis.com/oauth2/v3/userinfo', {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        return {
-          providerId: data.sub,
-          email: data.email ?? null,
-          displayName: data.name ?? null,
-          avatarUrl: data.picture ?? null,
-        };
       }
+
+      // Web (initTokenClient popup) sends an access_token. Check which client
+      // it was issued to before trusting it.
+      const { data: info } = await this.http.axiosRef
+        .post<{ aud?: string; azp?: string; sub?: string; email?: string; email_verified?: string | boolean }>(
+          'https://oauth2.googleapis.com/tokeninfo',
+          new URLSearchParams({ access_token: token }).toString(),
+          { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } },
+        )
+        .catch(() => {
+          throw new UnauthorizedException('Invalid Google token');
+        });
+      if (clientIds.length === 0) {
+        this.logger.error('GOOGLE_CLIENT_ID_* not configured: cannot verify Google token audience');
+        throw new UnauthorizedException('Google sign-in is not configured');
+      }
+      if (!clientIds.includes(info.aud ?? '') && !clientIds.includes(info.azp ?? '')) {
+        throw new UnauthorizedException('Google token was not issued for this app');
+      }
+
+      const { data } = await this.http.axiosRef.get<{
+        sub: string;
+        email?: string;
+        email_verified?: boolean;
+        name?: string;
+        picture?: string;
+      }>('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (info.sub && data.sub !== info.sub) {
+        throw new UnauthorizedException('Invalid Google token');
+      }
+      return {
+        providerId: data.sub,
+        email: data.email ?? null,
+        emailVerified: data.email_verified === true,
+        displayName: data.name ?? null,
+        avatarUrl: data.picture ?? null,
+      };
     }
 
     if (provider === 'apple') {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const appleSignin = require('apple-signin-auth') as {
-        verifyIdToken: (token: string, opts?: object) => Promise<Record<string, string>>;
+        verifyIdToken: (token: string, opts?: object) => Promise<Record<string, unknown>>;
       };
-      const payload = await appleSignin.verifyIdToken(token, { ignoreExpiration: false });
+      const audience = this.configuredList('APPLE_CLIENT_IDS');
+      const payload = await appleSignin
+        .verifyIdToken(token, { audience, ignoreExpiration: false })
+        .catch(() => {
+          throw new UnauthorizedException('Invalid Apple token');
+        });
+      const emailVerified = payload['email_verified'] === true || payload['email_verified'] === 'true';
       return {
-        providerId: payload['sub'],
-        email: payload['email'] ?? null,
+        providerId: String(payload['sub']),
+        email: typeof payload['email'] === 'string' ? payload['email'] : null,
+        emailVerified,
         displayName: null,
         avatarUrl: null,
       };
     }
 
     if (provider === 'facebook') {
+      const appId = this.config.get<string>('FACEBOOK_APP_ID');
+      const appSecret = this.config.get<string>('FACEBOOK_APP_SECRET');
+      if (!appId || !appSecret) {
+        this.logger.error('FACEBOOK_APP_ID/SECRET not configured: cannot verify Facebook token');
+        throw new UnauthorizedException('Facebook sign-in is not configured');
+      }
+      const { data: debug } = await this.http.axiosRef
+        .get<{ data?: { app_id?: string; is_valid?: boolean; user_id?: string } }>(
+          'https://graph.facebook.com/debug_token',
+          { params: { input_token: token, access_token: `${appId}|${appSecret}` } },
+        )
+        .catch(() => {
+          throw new UnauthorizedException('Invalid Facebook token');
+        });
+      if (!debug.data?.is_valid || debug.data.app_id !== appId) {
+        throw new UnauthorizedException('Facebook token was not issued for this app');
+      }
       const { data } = await this.http.axiosRef.get<{
         id: string;
         name?: string;
         email?: string;
         picture?: { data?: { url?: string } };
-      }>(`https://graph.facebook.com/me?fields=id,name,email,picture&access_token=${token}`);
+      }>('https://graph.facebook.com/me', {
+        params: { fields: 'id,name,email,picture', access_token: token },
+      });
       return {
         providerId: data.id,
         email: data.email ?? null,
+        // Facebook does not assert verification per address: never link by it.
+        emailVerified: false,
         displayName: data.name ?? null,
         avatarUrl: data.picture?.data?.url ?? null,
       };
@@ -425,6 +522,8 @@ export class AuthService {
         return {
           providerId: data.id,
           email: data.email ?? null,
+          // Zalo does not assert email verification: never link by it.
+          emailVerified: false,
           displayName: data.name ?? null,
           avatarUrl,
         };

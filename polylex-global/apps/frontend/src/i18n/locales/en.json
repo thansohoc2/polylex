@@ -60,12 +60,30 @@
     "appTagline": "{{appName}} · Language Learning",
     "developedBy": "Developed by {{name}}",
     "faq": {
-      "addWord": { "question": "How do I add a new vocabulary word?", "answer": "Tap the + button on the Vocabulary page, enter the word and optionally select an AI enrichment option to auto-fill the definition and example." },
-      "review": { "question": "How does the review system work?", "answer": "{{appName}} uses spaced repetition. Words return based on how well you recalled them last time — sooner if hard, later if easy." },
-      "language": { "question": "How do I change my native language?", "answer": "Open Profile, choose your native language, then save the setting." },
-      "deleteAccount": { "question": "How do I delete my account?", "answer": "Open Profile and select Delete Account to permanently remove your account and data." },
-      "socialLogin": { "question": "Google or Apple sign-in is not working", "answer": "Check your internet connection. On iOS, ensure iCloud Keychain is enabled for Sign in with Apple. Contact support if the issue persists." },
-      "offline": { "question": "Can I use PolyLex offline?", "answer": "Some saved content can be available from cache. AI enrichment and text-to-speech audio require an internet connection." }
+      "addWord": {
+        "question": "How do I add a new vocabulary word?",
+        "answer": "Tap the + button on the Vocabulary page, enter the word and optionally select an AI enrichment option to auto-fill the definition and example."
+      },
+      "review": {
+        "question": "How does the review system work?",
+        "answer": "{{appName}} uses spaced repetition. Words return based on how well you recalled them last time — sooner if hard, later if easy."
+      },
+      "language": {
+        "question": "How do I change my native language?",
+        "answer": "Open Profile, choose your native language, then save the setting."
+      },
+      "deleteAccount": {
+        "question": "How do I delete my account?",
+        "answer": "Open Profile and select Delete Account to permanently remove your account and data."
+      },
+      "socialLogin": {
+        "question": "Google or Apple sign-in is not working",
+        "answer": "Check your internet connection. On iOS, ensure iCloud Keychain is enabled for Sign in with Apple. Contact support if the issue persists."
+      },
+      "offline": {
+        "question": "Can I use PolyLex offline?",
+        "answer": "Some saved content can be available from cache. AI enrichment and text-to-speech audio require an internet connection."
+      }
     }
   },
   "a11y": {
@@ -292,7 +310,8 @@
     "generating": "🤖 AI is creating your path… (30–60 seconds)",
     "generate": "🤖 Create path",
     "created": "🎉 Learning path created!",
-    "failed": "An error occurred while creating the path"
+    "failed": "An error occurred while creating the path",
+    "activePathExists": "You already have an active path for this language. Finish it before creating a new one."
   },
   "analytics": {
     "title": "Analytics",
@@ -435,5 +454,256 @@
     "playAll": "▶ Play All",
     "stopAll": "⏹ Stop",
     "backBtn": "← Back"
+  },
+  "billing": {
+    "title": "Learn without limits with Pro",
+    "planTitle": "Your plan",
+    "planMenu": "Plan & usage",
+    "limitReached": "You've used today's free {{feature}}",
+    "priceMonthly": "{{price}} / month",
+    "priceYearly": "or {{price}} / year (save over 45%)",
+    "benefits": {
+      "unlimitedAi": "Unlimited AI word analysis, example sentences and memory hints",
+      "pronunciation": "Sound-by-sound pronunciation scoring with tips for your mistakes",
+      "paths": "More AI learning paths, dialogues and stories",
+      "support": "Support a small independent team building PolyLex"
+    },
+    "storeComingSoon": "Pro purchases in the app are coming soon. A Pro plan bought on the web works on every device.",
+    "ctaGuest": "Create a free account to continue",
+    "ctaUpgrade": "Upgrade to Pro",
+    "ctaContact": "Contact us to upgrade",
+    "freeReminder": "Reviews and your word library stay free forever. Limits reset every day.",
+    "currentPlan": "Current plan",
+    "tiers": {
+      "DEMO": "Guest",
+      "FREE": "Free",
+      "PRO": "Pro"
+    },
+    "renewsOn": "Active until {{date}}",
+    "lifetime": "Lifetime access",
+    "freeTagline": "Core learning is free. AI features have a daily allowance.",
+    "todayUsage": "Today's AI allowance",
+    "resetsDaily": "Allowances reset at midnight in your timezone.",
+    "seePro": "See what Pro unlocks",
+    "loadFailed": "Couldn't load your plan. Please try again.",
+    "features": {
+      "ai_word_analysis": "word analyses",
+      "ai_context_sentence": "AI example sentences",
+      "ai_memory_hint": "memory hints",
+      "speech_assessment": "pronunciation checks",
+      "tts_preview": "voice previews",
+      "quick_note": "quick notes",
+      "path_generate": "new learning paths"
+    },
+    "upgradeSupport": "Want Pro? Send us your account email and preferred plan; we'll activate it as soon as payment is confirmed."
+  },
+  "pronunciation": {
+    "missed": "missed",
+    "soundsOf": "Sounds of {{word}}",
+    "metrics": {
+      "accuracy": "Accuracy",
+      "fluency": "Fluency",
+      "completeness": "Completeness",
+      "prosody": "Intonation"
+    },
+    "tips": {
+      "thVoiceless": "Put the tip of your tongue lightly between your teeth and blow air out. No voice. Don't say 't' or 's' (think, not 'tink').",
+      "thVoiced": "Tongue between your teeth like 'th' in think, but turn your voice on so it buzzes (this, that). Don't say 'd' or 'z'.",
+      "sh": "Round your lips and push them forward, tongue pulled back. A long 'shhh', softer than 's' (she, ship).",
+      "zh": "Same mouth as 'sh' but with your voice on, like the middle of 'measure' or 'vision'.",
+      "ch": "Start with your tongue blocking the air, then release it into 'sh' quickly: 't' + 'sh' (church, cheap).",
+      "j": "Like 'ch' but with your voice on: 'd' + 'zh' (job, judge).",
+      "z": "Like 's' but let your voice buzz. Touch your throat: it should vibrate (zoo, is, was).",
+      "v": "Top teeth gently on your bottom lip and buzz. Don't use both lips like 'b' or skip it.",
+      "r": "Curl your tongue tip back without touching the roof of your mouth, lips slightly rounded. No tap or roll.",
+      "l": "Touch the ridge behind your top teeth with your tongue tip. At the end of a word keep the tongue up (feel, all).",
+      "ae": "Open your mouth wide and spread your lips, between 'e' and 'a' (cat, bad, man).",
+      "shortI": "Short and relaxed, lips not spread (ship, sit). Shorter and looser than 'ee'.",
+      "longI": "Spread your lips like a smile and hold the sound longer (sheep, seat).",
+      "shortU": "Short, lips loosely rounded (book, good). Shorter than 'oo' in food.",
+      "er": "Tongue pulled back and curled slightly, lips relaxed, hold it (bird, work, her).",
+      "finalConsonant": "Don't drop the last sound. Finish the word clearly: cat ends with 't', cap with 'p', cab with 'b'."
+    }
+  },
+  "invite": {
+    "menu": "Invite friends",
+    "title": "Invite friends",
+    "headline": "Give {{days}} days of Pro, get {{days}} days",
+    "subline": "When a friend signs up with your link, you both get Pro free.",
+    "invitedCount_one": "{{count}} friend joined with your code",
+    "invitedCount_other": "{{count}} friends joined with your code",
+    "yourCode": "Your invite code",
+    "share": "Share invite link",
+    "copyLink": "Copy link",
+    "copied": "Link copied",
+    "copyFailed": "Could not copy. Share your code instead.",
+    "shareText": "I'm learning vocabulary with PolyLex. Sign up with my link and we both get {{days}} days of Pro free:",
+    "guestHint": "Create a free account to get your own invite code.",
+    "haveCode": "Got a code from a friend?",
+    "apply": "Apply code",
+    "redeemed": "Code applied: {{days}} days of Pro unlocked 🎉",
+    "loadFailed": "Could not load your invite info. Try again later.",
+    "paywallOption": "Or invite a friend: you both get 7 days of Pro",
+    "terms": "Codes work for accounts created in the last 14 days. One code per account. Referral rewards are limited to 10 per month.",
+    "errors": {
+      "INVALID_REFERRAL_CODE": "That code doesn't exist. Check it and try again.",
+      "REFERRAL_ALREADY_REDEEMED": "You've already used an invite code.",
+      "REFERRAL_WINDOW_EXPIRED": "Invite codes only work for new accounts.",
+      "CANNOT_REFER_SELF": "You can't use your own code.",
+      "REFERRAL_REQUIRES_ACCOUNT": "Create an account first to use a code.",
+      "UNKNOWN": "Something went wrong. Try again."
+    },
+    "registerBanner": "You were invited! Sign up to get {{days}} days of Pro free.",
+    "dashboardSub": "Get Pro free"
+  },
+  "gym": {
+    "title": "Pronunciation gym",
+    "menu": "Pronunciation gym",
+    "menuSub": "Train your ear",
+    "intro": "Hear one word, pick which one it was. Training your ear on the English sounds Vietnamese speakers most often mix up is the fastest way to start saying them right.",
+    "startHere": "Start here",
+    "weakest": "Your weakest sound",
+    "train": "Train 10 words",
+    "allSounds": "All sound pairs",
+    "new": "New",
+    "whichWord": "Which word did you hear?",
+    "replay": "Play again",
+    "replaySlow": "Play slowly",
+    "right": "Correct! 🎯",
+    "wrong": "It was \"{{word}}\". Listen to both:",
+    "next": "Next",
+    "finish": "See result",
+    "resultGreat": "{{correct}}/{{total}}: your ear has this one. Move on to another pair.",
+    "resultOk": "{{correct}}/{{total}}: getting there. One more round will lock it in.",
+    "resultLow": "{{correct}}/{{total}}: these two sound alike to you for now. Listen slowly to each pair, then try again.",
+    "howTo": "How to say each sound",
+    "again": "Train again",
+    "otherSounds": "Other sounds",
+    "morePairs": "Hear more pairs",
+    "hearSlow": "Hear \"{{word}}\" slowly",
+    "explain": {
+      "i-ee": {
+        "a": "Short \"i\": quick and relaxed, lips loose, like \"i\" in \"it\".",
+        "b": "Long \"ee\": stretch it out, \"eee\", lips spread like a smile.",
+        "trick": "Listen for length: the longer word has the long \"ee\"."
+      },
+      "th-s": {
+        "a": "\"th\": put the tip of your tongue between your teeth and blow. It sounds soft, like breath.",
+        "b": "\"s\" or \"t\": tongue stays behind your teeth. \"s\" is a sharp hiss, \"t\" a quick pop.",
+        "trick": "Use a mirror: for \"th\" you should see your tongue tip between your teeth."
+      },
+      "dh-d": {
+        "a": "Voiced \"th\": tongue tip between your teeth, with your voice on. Smooth, and you can hold it.",
+        "b": "\"d\": tongue taps behind your top teeth and pops off.",
+        "trick": "Listen: \"th\" is smooth and can be held, \"d\" is one quick pop."
+      },
+      "s-sh": {
+        "a": "\"s\": a thin, sharp, high hiss.",
+        "b": "\"sh\": push your lips forward like telling someone \"shh\". Deeper and fuller.",
+        "trick": "\"Shh\" for quiet is exactly \"sh\". The thin high hiss is \"s\"."
+      },
+      "l-r": {
+        "a": "\"l\": the tip of your tongue touches just behind your top teeth.",
+        "b": "\"r\": curl your tongue back so it touches nothing, lips a little round. No tap or roll.",
+        "trick": "\"l\" touches, \"r\" touches nothing. \"r\" sounds rounder and darker."
+      },
+      "finals": {
+        "a": "Ending in p, t, k or s: the word stops short and the vowel before it is quick.",
+        "b": "Ending in b, d, g or z: the vowel before it is longer and the end is softly voiced, \"cab\" sounds like \"ca-ab\".",
+        "trick": "Easiest cue: the longer-sounding word ends in b, d, g or z."
+      },
+      "ae-e": {
+        "a": "\"æ\": open your mouth wide as for \"ah\" but spread your lips as for \"eh\".",
+        "b": "\"e\": like \"e\" in \"pet\", mouth only half open.",
+        "trick": "For \"æ\" your jaw drops much lower, so it sounds wider."
+      },
+      "v-b": {
+        "a": "\"v\": top teeth rest on your bottom lip and you buzz.",
+        "b": "\"b\" or \"w\": both lips touch and pop (b), or round your lips (w). No teeth on the lip.",
+        "trick": "Teeth on lip means \"v\". \"v\" has a light buzz, \"b\" is a pop."
+      },
+      "z-s": {
+        "a": "\"z\": like \"s\" but buzzing like a bee, \"zzz\". Touch your throat to feel it.",
+        "b": "\"s\": just air hissing, no buzz in your throat.",
+        "trick": "The vowel before \"z\" is longer too: \"eyes\" is longer than \"ice\"."
+      },
+      "ch-sh": {
+        "a": "\"ch\": block the air with your tongue, then release one short \"tch\", like a sneeze.",
+        "b": "\"sh\": no block, just a smooth steady \"shh\".",
+        "trick": "\"ch\" is a short burst, \"sh\" is air you can hold."
+      },
+      "u-oo": {
+        "a": "Short \"u\": quick, lips only slightly round, like \"oo\" in \"book\".",
+        "b": "Long \"oo\": round your lips and stretch it, \"ooo\".",
+        "trick": "Listen for length: the longer word has the long \"oo\"."
+      }
+    }
+  },
+  "videos": {
+    "tapToUnmute": "Tap to unmute"
+  },
+  "personalize": {
+    "title": "Learning profile",
+    "menu": "Learning profile",
+    "menuSub": "AI reads how you learn",
+    "aiSays": "AI coach · {{language}}",
+    "notEnoughData": "You've just started, so there isn't enough to go on yet. Review for a few more days and the AI will learn how you study, so your next paths fit you better.",
+    "aiPending": "The AI hasn't finished its analysis. Tap \"Analyse again\" to retry.",
+    "aiOff": "AI analysis is switched off for now. The numbers below still update.",
+    "updated": "Updated {{time}}",
+    "refresh": "Analyse again",
+    "refreshing": "Analysing…",
+    "refreshFailed": "Couldn't analyse again. Please try later.",
+    "loadFailed": "Couldn't load your learning profile",
+    "noPath": "Create your first path and study for a few days. The AI will then read how you learn so your next paths fit you.",
+    "stats": {
+      "activeDays": "Study days (30 days)",
+      "words": "Words in your deck",
+      "accuracyDays": "Remembered (last {{days}} days)",
+      "due": "Words waiting for review"
+    },
+    "strengths": "Strengths",
+    "focus": "Focus on",
+    "nextSteps": "What to do next",
+    "byExercise": "Remembered by exercise type",
+    "byExerciseNote": "The app picks the exercise for each word from how well you know it. Harder types only appear once you know a word fairly well.",
+    "modes": {
+      "flashcard": "Flip cards",
+      "reverse": "Meaning to word",
+      "type_answer": "Type the word",
+      "context": "Fill in the sentence",
+      "listening": "Hear and recognise",
+      "shadowing": "Say it aloud"
+    },
+    "weakWords": "Words you keep forgetting",
+    "nextPath": "Your next path will be adjusted",
+    "toRoadmap": "Go to Roadmap",
+    "fitTitle": "Why this path fits you",
+    "previewTitle": "This path will be adjusted for you",
+    "seeProfile": "See learning profile",
+    "pos": {
+      "noun": "Nouns",
+      "verb": "Verbs",
+      "adjective": "Adjectives",
+      "adverb": "Adverbs",
+      "phrase": "Phrases"
+    },
+    "reasons": {
+      "new_learner": "You're just starting, so this path uses the standard setup. Study a few more days and your next paths will fit you better.",
+      "level_up": "You remember {{accuracy}}% of {{from}} words, so this path starts at {{to}}.",
+      "level_steady": "Staying at {{level}}, where you remember {{accuracy}}% of words.",
+      "level_down": "{{from}} words are still hard for you ({{accuracy}}% remembered), so this path starts gentler, at {{to}}.",
+      "smaller_stages": "Fewer words per stage (you remember {{accuracy}}%), so each part sticks.",
+      "bigger_stages": "You remember well ({{accuracy}}%) and study regularly, so each stage has more words.",
+      "fewer_stages": "A shorter path that suits your pace.",
+      "recycle_weak_words": "{{count}} words you keep forgetting are back in this path:",
+      "own_interests": "The path leans towards topics you care about, based on {{count}} words you added yourself.",
+      "weak_listening": "Recognising words by ear is hard for you ({{accuracy}}%): words that sound alike go in different stages.",
+      "weak_spelling": "Typing words from memory is hard for you ({{accuracy}}%): words that are easier to spell are preferred.",
+      "weak_part_of_speech": "{{pos}} are harder for you to remember ({{accuracy}}%), so each gets an example of its most common use.",
+      "returning_after_break": "Welcome back after {{days}} days! The first stage is a gentle warm-up.",
+      "recent_progress": "You're clearly improving: {{now}}% remembered in the last {{days}} days (up from {{before}}%), so this path is based on your latest results.",
+      "review_backlog": "You have {{count}} words waiting for review, so each stage has fewer new words. Clearing some of them first will help you remember for longer."
+    }
   }
 }

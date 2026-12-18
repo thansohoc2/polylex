@@ -1,12 +1,37 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { configureBodyParsers } from './config/body-parser.config';
+import { findUnsafeSecrets } from './config/secret-safety';
+
+function setupSwagger(app: NestExpressApplication) {
+  const config = new DocumentBuilder()
+    .setTitle('PolyLex Global API')
+    .setDescription('Multilingual vocabulary learning platform API')
+    .setVersion('1.0')
+    .addBearerAuth()
+    .build();
+
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api/docs', app, document);
+}
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { bodyParser: false });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bodyParser: false });
   configureBodyParsers(app);
+
+  // Behind nginx (host + container): trust only loopback/private hops so req.ip
+  // is the real client IP for rate limiting and cannot be spoofed by a client
+  // supplied X-Forwarded-For header.
+  app.set('trust proxy', 'loopback, linklocal, uniquelocal');
+  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+
+  for (const problem of findUnsafeSecrets(process.env)) {
+    console.error(`[Security] ${problem}`);
+  }
 
   app.setGlobalPrefix('api/v1');
 
@@ -21,8 +46,6 @@ async function bootstrap() {
   // ✅ CORS chuẩn cho Zalo Mini App
   app.enableCors({
     origin: (origin, cb) => {
-      console.log('Origin:', origin);
-
       const allowedOrigins = [
         'http://localhost:3000',
         'http://localhost:5173',
@@ -57,16 +80,11 @@ async function bootstrap() {
     credentials: false, // ⚠️ QUAN TRỌNG: để false cho Zalo
   });
 
-  // ✅ Swagger
-  const config = new DocumentBuilder()
-    .setTitle('PolyLex Global API')
-    .setDescription('Multilingual vocabulary learning platform API')
-    .setVersion('1.0')
-    .addBearerAuth()
-    .build();
-
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api/docs', app, document);
+  // Swagger exposes the full API map, so it is off in production unless
+  // SWAGGER_ENABLED=true is set explicitly.
+  if (process.env.NODE_ENV !== 'production' || process.env.SWAGGER_ENABLED === 'true') {
+    setupSwagger(app);
+  }
 
   const port = process.env.PORT ?? 3000;
 
