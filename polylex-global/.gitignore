@@ -70,3 +70,8 @@ coverage/
 # =========================
 pgdata/
 !package-lock.json
+# Windows production folder (secrets and local state)
+deploy/windows/.env
+deploy/windows/backend.env
+deploy/windows/backups/
+deploy/windows/deployed-tags.txt

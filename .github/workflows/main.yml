@@ -7,6 +7,7 @@ on:
   pull_request:
     branches:
       - main
+  workflow_dispatch:
 
 concurrency:
   group: deploy-main
@@ -47,6 +48,82 @@ jobs:
           name: playwright-report
           path: polylex-global/apps/frontend/playwright-report
           if-no-files-found: ignore
+
+  # Builds ready-to-run images and pushes them to the private GitHub Container
+  # Registry, so a machine can run production without the source code
+  # (see polylex-global/deploy/windows/README.md).
+  publish-images:
+    needs: web-quality
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - name: backend
+            dockerfile: polylex-global/apps/backend/Dockerfile
+          - name: frontend
+            dockerfile: polylex-global/apps/frontend/Dockerfile
+          - name: whisper-stt
+            dockerfile: polylex-global/apps/whisper-stt/Dockerfile
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Image name
+        id: image
+        shell: bash
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          echo "ref=ghcr.io/${owner}/polylex-${{ matrix.name }}" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push ${{ matrix.name }}
+        uses: docker/build-push-action@v6
+        with:
+          context: polylex-global
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ steps.image.outputs.ref }}:latest
+            ${{ steps.image.outputs.ref }}:sha-${{ steps.image.outputs.short_sha }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+
+  # Optional: updates a Windows machine that runs the published images.
+  # Runs only when the repository variable WINDOWS_DEPLOY_ENABLED is "true" and a
+  # self-hosted runner with the "windows" label is online on that machine.
+  deploy-windows:
+    needs: publish-images
+    if: github.event_name == 'push' && vars.WINDOWS_DEPLOY_ENABLED == 'true'
+    runs-on: [self-hosted, windows]
+    steps:
+      - name: Pull the new images and restart
+        shell: powershell
+        env:
+          POLYLEX_DIR: ${{ vars.WINDOWS_POLYLEX_DIR || 'C:\polylex' }}
+        run: |
+          $tag = "sha-$($env:GITHUB_SHA.Substring(0, 7))"
+          & (Join-Path $env:POLYLEX_DIR 'update.ps1') -Tag $tag
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   deploy:
     needs: web-quality
