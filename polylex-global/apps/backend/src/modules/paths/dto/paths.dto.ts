@@ -33,6 +33,8 @@ export class PathStageVocabDto {
   partOfSpeech?: string | null;
   translation?: string | null;
   exampleSentence?: string | null;
+  /** A word the learner kept forgetting, brought back into this path. */
+  isReview?: boolean;
 }
 
 export class VideoDto {
@@ -70,6 +72,12 @@ export class PathDto {
   totalWords: number;
   currentStageOrder: number;
   completedAt?: Date | null;
+  /** How the path was fitted to the learner; null for paths made before personalization. */
+  personalization?: {
+    reasons: { code: string; params?: Record<string, string | number> }[];
+    focus: string | null;
+    reviewTerms: string[];
+  } | null;
   stages: PathStageDto[];
 }
 

@@ -21,6 +21,7 @@ import { PathsModule } from './modules/paths/paths.module';
 import { HealthModule } from './modules/health/health.module';
 import { UpdatesModule } from './modules/updates/updates.module';
 import { BillingModule } from './modules/billing/billing.module';
+import { PersonalizationModule } from './modules/personalization/personalization.module';
 
 @Module({
   imports: [
@@ -51,6 +52,7 @@ import { BillingModule } from './modules/billing/billing.module';
     AiModule,
     QuickNoteModule,
     PathsModule,
+    PersonalizationModule,
     HealthModule,
     UpdatesModule,
     BillingModule,

@@ -65,6 +65,25 @@ export interface GeneratedPath {
 export interface LearningPathGenerationContext {
   currentCefrLevel: string;
   excludedTerms: string[];
+  /** Fitted to the learner by the personalization module; defaults apply when absent. */
+  wordsPerStage?: [number, number];
+  stageCount?: [number, number];
+  /** Words the learner keeps forgetting: reuse them (any level) in fitting stages. */
+  reviewTerms?: string[];
+  /** Topics the learner cares about, for example sentences and stage themes. */
+  interestTopics?: string[];
+  /** Short instructions from the learner analysis, in English. */
+  guidance?: string[];
+}
+
+/** The AI's reading of a learner's signals. Learner-facing text is in their native language. */
+export interface LearnerInsightText {
+  summary: string;
+  strengths: string[];
+  focusAreas: { title: string; detail: string }[];
+  nextSteps: string[];
+  interestTopics: string[];
+  pathGuidance: string[];
 }
 
 export interface WordAnalysisSection {
@@ -111,6 +130,28 @@ const GeneratedPathSchema = z.object({
   description: z.string().nullish(),
   emoji: z.string(),
   stages: z.array(GeneratedPathStageSchema).min(1),
+});
+
+/** Models sometimes wrap a list item in an object ({ title, detail }); keep its text. */
+const looseText = (max: number) =>
+  z.preprocess((value) => {
+    if (value && typeof value === 'object') {
+      const parts = Object.values(value as Record<string, unknown>).filter((v): v is string => typeof v === 'string');
+      return parts.join(': ');
+    }
+    return value;
+  }, z.string().min(1).transform((text) => text.slice(0, max)));
+
+const LearnerInsightSchema = z.object({
+  summary: looseText(700),
+  strengths: z.array(looseText(240)).default([]).transform((a) => a.slice(0, 3)),
+  focusAreas: z
+    .array(z.object({ title: looseText(80), detail: looseText(320) }))
+    .default([])
+    .transform((a) => a.slice(0, 3)),
+  nextSteps: z.array(looseText(240)).default([]).transform((a) => a.slice(0, 3)),
+  interestTopics: z.array(looseText(60)).default([]).transform((a) => a.slice(0, 5)),
+  pathGuidance: z.array(looseText(240)).default([]).transform((a) => a.slice(0, 4)),
 });
 
 export interface DialogueLine {
@@ -429,15 +470,19 @@ Rules:
     this.ensureEnabled();
 
     const phoneticRomajiGuide = getPhoneticRomajiGuide(targetLanguage);
+    const wordsPerStage = context?.wordsPerStage ?? [8, 12];
+    const stageCount = context?.stageCount ?? [5, 7];
+    const personalBlock = buildPersonalBlock(context);
 
     const prompt = `You are an expert language curriculum designer.
 Create a vocabulary learning path in ${targetLanguage} for a ${nativeLanguage} speaker.
+Write the path title, description and stage titles and descriptions in ${nativeLanguage}.
 Goal: "${goal}"
 Learner's current level: ${context?.currentCefrLevel ?? targetCefrLevel}
 Target level: ${targetCefrLevel}
 
 Requirements:
-- 5–7 stages, each with 8–12 words
+- ${stageCount[0]}–${stageCount[1]} stages, each with ${wordsPerStage[0]}–${wordsPerStage[1]} words
 - Progress from simple to complex
 - Every word must be suitable for the CEFR range from ${context?.currentCefrLevel ?? targetCefrLevel} through ${targetCefrLevel}; do not include easier words below the learner's current level
 - Words must be practical and directly related to the goal
@@ -445,7 +490,7 @@ Requirements:
 - Do not use any of these terms; they are already mastered or below the intended level: ${JSON.stringify(context?.excludedTerms ?? [])}
 - Each word must have: term, phonetic (IPA), phoneticRomaji, cefrLevel, partOfSpeech, translation (in ${nativeLanguage}), exampleSentence
 - phoneticRomaji rule: ${phoneticRomajiGuide}
-
+${personalBlock}
 Return a JSON object with this exact format:
 {
   "title": "Short path title",
@@ -471,24 +516,82 @@ Return a JSON object with this exact format:
   ]
 }`;
 
-    const result = await this.withRetry(() => this.geminiJson!.generateContent(prompt));
-    const raw = result.response.text().trim();
-    const cleaned = raw.replace(/^```json\n?/, '').replace(/\n?```$/, '').trim();
+    // A long JSON answer is occasionally cut off or malformed; one more try
+    // almost always succeeds and is cheaper than a failed path for the learner.
+    for (let attempt = 1; ; attempt++) {
+      const result = await this.withRetry(() => this.geminiJson!.generateContent(prompt));
+      const raw = result.response.text().trim();
+      const cleaned = raw.replace(/^```json\n?/, '').replace(/\n?```$/, '').trim();
+      let json: unknown;
+      try {
+        json = JSON.parse(cleaned);
+      } catch {
+        this.logger.warn(`Learning path JSON did not parse (attempt ${attempt}, ${raw.length} chars, ends "${raw.slice(-60)}")`);
+        if (attempt < 2) continue;
+        throw new ServiceUnavailableException('AI returned invalid JSON for learning path');
+      }
+      const parsed = GeneratedPathSchema.safeParse(json);
+      if (parsed.success) return parsed.data;
+      this.logger.error(`Zod validation failed for AI learning path (attempt ${attempt})`, parsed.error);
+      if (attempt >= 2) throw new ServiceUnavailableException('AI returned malformed path data');
+    }
+  }
 
+  /**
+   * Reads a learner's measured signals and explains them back: what they do
+   * well, what holds them back and what to do next, plus guidance for the
+   * curriculum designer. Never decides numbers: the caller's plan does.
+   */
+  async analyzeLearner(input: {
+    signals: unknown;
+    plan: unknown;
+    targetLanguage: string;
+    nativeLanguage: string;
+    /** App features the learner can open, by the names their app shows. */
+    features: string[];
+  }): Promise<LearnerInsightText> {
+    this.ensureEnabled();
+    const prompt = `You are a kind, experienced ${input.targetLanguage} teacher coaching one learner who uses a vocabulary app. Read their data and tell them, in ${input.nativeLanguage}, how they are doing and what to do next.
+
+Voice: talk to the learner directly ("you"), warm, encouraging and honest, in plain everyday ${input.nativeLanguage}. No greeting, no sign-off, no jargon. Use one friendly form of address throughout (in Vietnamese always "bạn"). Write numbers as digits (90%, 15 days). No superlatives such as "excellent" unless the numbers are 85% or better. Never blame or scold. Only if daysSinceLastReview is 14 or more, welcome them back; otherwise do not mention a return. Praise only what the data supports.
+
+How the data works:
+- Accuracy = share of answers the learner remembered (0–1). byMode / byCefr / byPartOfSpeech only list groups with enough answers.
+- The app picks the exercise type for each word by itself (the learner cannot choose): "flashcard" flip cards for new or weak words; "reverse" see the meaning and pick or type the word; "type_answer" type the word from memory; "context" fill the word into a sentence; "listening" hear the word and recognise it; "shadowing" repeat it aloud. Harder types are only given once a word is fairly well known, so compare types with care. Never write these internal names; describe the exercise in words (e.g. "when you have to type the word yourself").
+- weakWords: words they keep forgetting. recentOwnWords: words they added themselves (their interests). paths: their past learning paths and how many days a stage took.
+
+Learner data (JSON):
+${JSON.stringify(input.signals)}
+
+The app already fixed the size and level of their next learning path (explain, never change):
+${JSON.stringify(input.plan)}
+
+Things the learner can do in the app (use exactly these names): ${input.features.join('; ')}.
+
+Write:
+- "summary": 2 sentences. How they are doing, then the single most useful change.
+- "strengths": up to 3 short, specific points backed by numbers or words from the data. Under 75% is not a strength; if nothing is strong yet, praise effort that the data shows (regular study, finished stages, words added).
+- "focusAreas": up to 3 items, each { "title": a few words, "detail": one sentence naming concrete examples (words, kind of exercise) }. Only real problems: something at 80% or better is not a problem. For a strong learner, use focus areas for the next challenge instead (harder words, speaking, listening, using words in sentences).
+- "nextSteps": up to 3 concrete actions using the features above, most useful first, each tied to their data.
+- "interestTopics": up to 5 short English topic phrases taken from their own words and past goals; empty if unclear.
+- "pathGuidance": up to 4 short English instructions for the person writing their next word list. Only things a word list can carry: which words or word types to include, what example sentences should show (e.g. their interests, verbs in common patterns), order and spacing of recycled words. No exercises, no sizes, no levels.
+
+Return a JSON object with exactly these keys: summary, strengths, focusAreas, nextSteps, interestTopics, pathGuidance.`;
+
+    const result = await this.withRetry(() => this.geminiJson!.generateContent(prompt));
+    const cleaned = result.response.text().trim().replace(/^```json\n?/i, '').replace(/\n?```$/, '').trim();
     let json: unknown;
     try {
       json = JSON.parse(cleaned);
     } catch {
-      throw new ServiceUnavailableException('AI returned invalid JSON for learning path');
+      throw new ServiceUnavailableException('AI returned invalid JSON for learner analysis');
     }
-
-    try {
-      const validated = GeneratedPathSchema.parse(json);
-      return validated;
-    } catch (zodErr) {
-      this.logger.error('Zod validation failed for AI learning path', zodErr);
-      throw new ServiceUnavailableException('AI returned malformed path data');
+    const parsed = LearnerInsightSchema.safeParse(json);
+    if (!parsed.success) {
+      this.logger.error('Zod validation failed for learner analysis', parsed.error);
+      throw new ServiceUnavailableException('AI returned malformed learner analysis');
     }
+    return parsed.data;
   }
 
   async generateStageDialogue(
@@ -648,4 +751,36 @@ Return ONLY a JSON array in this exact format:
       return [];
     }
   }
+}
+
+/** Prompt lines that fit a path to one learner; empty when there is nothing to add. */
+export function buildPersonalBlock(context?: LearningPathGenerationContext): string {
+  if (!context) return '';
+  const lines: string[] = [];
+  if (context.reviewTerms?.length) {
+    const perStage = spreadOverStages(context.reviewTerms, context.stageCount?.[0] ?? 5);
+    lines.push(
+      '- The learner keeps forgetting some words. Reuse each exactly as written, in the stage given, as one of that stage\'s words ' +
+        '(they may be below the CEFR range; that is fine), with a fresh example sentence that fits the stage: ' +
+        perStage.map((terms, i) => `stage ${i + 1}: ${JSON.stringify(terms)}`).join('; ') +
+        '.',
+    );
+  }
+  if (context.interestTopics?.length) {
+    lines.push(
+      `- The learner cares about: ${context.interestTopics.join(', ')}. ` +
+        'Where it fits the goal, set example sentences and stage themes in these areas.',
+    );
+  }
+  for (const g of context.guidance ?? []) lines.push(`- ${g}`);
+  if (lines.length === 0) return '';
+  return `\nPersonalization for this learner (follow it unless it conflicts with the rules above):\n${lines.join('\n')}\n`;
+}
+
+/** Deals words out round-robin over the stages, so recycled words are spaced out. */
+export function spreadOverStages(terms: string[], stages: number): string[][] {
+  const slots = Math.max(1, Math.min(stages, terms.length));
+  const out: string[][] = Array.from({ length: slots }, () => []);
+  terms.forEach((term, i) => out[i % slots].push(term));
+  return out;
 }

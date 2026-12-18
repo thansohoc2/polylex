@@ -310,7 +310,8 @@
     "generating": "🤖 AI đang tạo lộ trình… (30–60 giây)",
     "generate": "🤖 Tạo lộ trình",
     "created": "🎉 Lộ trình đã được tạo!",
-    "failed": "Có lỗi xảy ra khi tạo lộ trình"
+    "failed": "Có lỗi xảy ra khi tạo lộ trình",
+    "activePathExists": "Bạn đã có lộ trình đang học cho ngôn ngữ này. Hoàn tất nó trước khi tạo mới."
   },
   "analytics": {
     "title": "Phân tích",
@@ -640,5 +641,67 @@
   },
   "videos": {
     "tapToUnmute": "Bấm để bật tiếng"
+  },
+  "personalize": {
+    "title": "Hồ sơ học tập",
+    "menu": "Hồ sơ học tập",
+    "menuSub": "AI phân tích cách bạn học",
+    "aiSays": "AI nhận xét · {{language}}",
+    "notEnoughData": "Bạn mới bắt đầu nên chưa đủ dữ liệu để nhận xét. Ôn tập vài ngày nữa, AI sẽ hiểu cách bạn học và các lộ trình sau sẽ vừa với bạn hơn.",
+    "aiPending": "AI chưa phân tích xong. Bấm \"Phân tích lại\" để thử lại.",
+    "aiOff": "Phân tích bằng AI đang tạm tắt. Các con số bên dưới vẫn được cập nhật.",
+    "updated": "Cập nhật {{time}}",
+    "refresh": "Phân tích lại",
+    "refreshing": "Đang phân tích…",
+    "refreshFailed": "Chưa phân tích lại được. Thử lại sau nhé.",
+    "loadFailed": "Không tải được hồ sơ học tập",
+    "noPath": "Tạo lộ trình đầu tiên và học vài ngày, AI sẽ phân tích cách bạn học để các lộ trình sau vừa với bạn.",
+    "stats": {
+      "accuracy": "Tỉ lệ nhớ từ",
+      "activeDays": "Ngày học (30 ngày)",
+      "streak": "Chuỗi ngày",
+      "words": "Từ trong bộ ôn"
+    },
+    "strengths": "Điểm mạnh",
+    "focus": "Nên tập trung",
+    "nextSteps": "Việc nên làm tiếp",
+    "byExercise": "Tỉ lệ nhớ theo dạng bài",
+    "byExerciseNote": "App tự chọn dạng bài theo mức bạn nhớ từng từ. Dạng khó chỉ xuất hiện khi bạn đã khá quen từ đó.",
+    "modes": {
+      "flashcard": "Lật thẻ",
+      "reverse": "Nhìn nghĩa, nhớ từ",
+      "type_answer": "Tự gõ từ",
+      "context": "Điền từ vào câu",
+      "listening": "Nghe và nhận ra từ",
+      "shadowing": "Nói theo"
+    },
+    "weakWords": "Từ bạn hay quên",
+    "nextPath": "Lộ trình tiếp theo sẽ được điều chỉnh",
+    "toRoadmap": "Đến Lộ trình",
+    "fitTitle": "Vì sao lộ trình này hợp với bạn",
+    "previewTitle": "Lộ trình này sẽ được điều chỉnh cho bạn",
+    "seeProfile": "Xem hồ sơ học tập",
+    "pos": {
+      "noun": "Danh từ",
+      "verb": "Động từ",
+      "adjective": "Tính từ",
+      "adverb": "Trạng từ",
+      "phrase": "Cụm từ"
+    },
+    "reasons": {
+      "new_learner": "Bạn mới bắt đầu nên lộ trình dùng cấu hình chuẩn. Học thêm vài ngày, các lộ trình sau sẽ vừa với bạn hơn.",
+      "level_up": "Bạn nhớ {{accuracy}}% từ trình độ {{from}}, nên lộ trình bắt đầu từ {{to}}.",
+      "level_steady": "Giữ ở trình độ {{level}}, nơi bạn đang nhớ {{accuracy}}% từ.",
+      "level_down": "Từ trình độ {{from}} còn khó với bạn (nhớ {{accuracy}}%), nên lộ trình bắt đầu nhẹ hơn từ {{to}}.",
+      "smaller_stages": "Mỗi chặng ít từ hơn (bạn đang nhớ {{accuracy}}%), để học chắc từng phần.",
+      "bigger_stages": "Bạn nhớ tốt ({{accuracy}}%) và học đều, nên mỗi chặng nhiều từ hơn.",
+      "fewer_stages": "Lộ trình ngắn hơn, vừa với nhịp học của bạn.",
+      "recycle_weak_words": "{{count}} từ bạn hay quên được đưa lại vào, với câu ví dụ mới:",
+      "own_interests": "Câu ví dụ gắn với những chủ đề bạn quan tâm, dựa trên {{count}} từ bạn tự thêm.",
+      "weak_listening": "Bạn nghe nhận ra từ còn khó ({{accuracy}}%): các từ nghe giống nhau được tách ra các chặng khác nhau.",
+      "weak_spelling": "Tự gõ từ còn khó với bạn ({{accuracy}}%): ưu tiên từ có cách viết dễ nhớ.",
+      "weak_part_of_speech": "{{pos}} khó nhớ hơn với bạn ({{accuracy}}%), nên mỗi từ loại này đều có câu ví dụ theo cách dùng phổ biến.",
+      "returning_after_break": "Chào mừng bạn trở lại sau {{days}} ngày! Chặng đầu là chặng khởi động nhẹ nhàng."
+    }
   }
 }

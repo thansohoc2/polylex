@@ -42,6 +42,7 @@ model Language {
   translations      VocabularyTranslation[] @relation("TargetLanguage")
   usersNative       User[]                 @relation("NativeLanguage")
   learningPaths     LearningPath[]         @relation("LearningLanguage")
+  learnerInsights   LearnerInsight[]
   pathTemplates     PathTemplate[]
 
   @@map("languages")
@@ -111,6 +112,7 @@ model User {
   userPaths        UserPath[]
   socialAccounts   SocialAccount[]
   usageCounters    UsageCounter[]
+  learnerInsights  LearnerInsight[]
   referredBy       User?        @relation("Referrals", fields: [referredById], references: [id], onDelete: SetNull)
   referrals        User[]       @relation("Referrals")
 
@@ -308,6 +310,8 @@ model PathTemplate {
   isPublished      Boolean  @default(true) @map("is_published")
   createdByUserId  String   @map("created_by_user_id")
   createdAt        DateTime @default(now()) @map("created_at")
+  // How this path was fitted to its creator: PathPersonalization (see personalization module)
+  personalization  Json?
 
   targetLanguage Language      @relation(fields: [targetLanguageId], references: [id])
   stages         PathStage[]
@@ -492,4 +496,24 @@ model BillingEvent {
   @@unique([provider, eventId])
   @@index([userId])
   @@map("billing_events")
+}
+
+// ─── Learner insights (personalization) ─────────────────────────────────────────
+
+/// What the app has learned about how one user learns one language: measured
+/// signals plus the AI's reading of them. Used to fit new paths to the learner.
+model LearnerInsight {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  languageId  String   @map("language_id")
+  signals     Json     // LearnerSignals
+  insight     Json?    // LearnerInsightText from the AI; null when there was too little data or AI was off
+  reviewCount Int      @default(0) @map("review_count") // reviews seen when generated, to tell if it is stale
+  generatedAt DateTime @default(now()) @map("generated_at")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  language Language @relation(fields: [languageId], references: [id])
+
+  @@unique([userId, languageId])
+  @@map("learner_insights")
 }

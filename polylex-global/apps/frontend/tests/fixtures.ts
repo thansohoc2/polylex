@@ -45,6 +45,48 @@ const stats = {
   dailyProgressPercent: 60, isDailyGoalReached: false, totalWordCount: 42, masteredWordCount: 18, badges: [],
 };
 
+const insightFixture = {
+  languageCode: 'en',
+  languageName: 'English',
+  generatedAt: '2026-07-14T08:00:00.000Z',
+  aiAvailable: true,
+  signals: {
+    version: 1,
+    dataLevel: 'some',
+    currentCefrLevel: 'A2',
+    activity: { activeDaysLast30: 12, currentStreak: 7, daysSinceLastReview: 0, avgReviewsPerActiveDay: 18, totalReviews: 220 },
+    retention: {
+      overall: { answers: 220, accuracy: 0.72 },
+      trend: 'steady',
+      byMode: { flashcard: { answers: 120, accuracy: 0.8 }, listening: { answers: 40, accuracy: 0.55 } },
+      byCefr: {},
+      byPartOfSpeech: {},
+      medianResponseMs: 4200,
+    },
+    vocabulary: { total: 42, learned: 18, leeches: 3, ownWords: 5 },
+    weakWords: [{ term: 'schedule', translation: 'lịch', lapses: 4 }],
+    recentOwnWords: [],
+    paths: [],
+    pronunciation: [],
+  },
+  insight: {
+    summary: 'You study regularly and remember most of your words.',
+    strengths: ['12 study days this month'],
+    focusAreas: [{ title: 'Listening', detail: 'Recognising words by ear is at 55%.' }],
+    nextSteps: ['Try the Pronunciation gym for a few minutes a day.'],
+    interestTopics: [],
+    pathGuidance: [],
+  },
+  plan: {
+    minCefrLevel: 'A2',
+    wordsPerStage: [8, 12],
+    stageCount: [5, 7],
+    reviewTerms: ['schedule'],
+    reasons: [{ code: 'recycle_weak_words', params: { count: 1 } }, { code: 'weak_listening', params: { accuracy: 55 } }],
+    promptHints: [],
+  },
+};
+
 export async function mockApi(page: Page, options: { emptyReview?: boolean } = {}) {
   await page.route('**/api/v1/**', async (route) => {
     const request = route.request();
@@ -69,6 +111,7 @@ export async function mockApi(page: Page, options: { emptyReview?: boolean } = {
     else if (pathname === '/quick-notes' || pathname === '/vocabulary') body = [];
     else if (pathname === '/analytics/heatmap' || pathname === '/analytics/velocity') body = [];
     else if (pathname === '/billing/referrals/me') body = { code: 'K7P2QRM', rewardDays: 7, invitedCount: 2, canRedeem: true, redeemedCode: false };
+    else if (pathname.startsWith('/personalization/insight')) body = insightFixture;
     else if (pathname === '/analytics/retention') body = { total: 20, passed: 16, retentionPercent: 80 };
 
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });

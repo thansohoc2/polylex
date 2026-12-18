@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import {
   Injectable,
   ForbiddenException,
@@ -9,6 +10,8 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { AiService } from '../ai/ai.service';
 import { VocabularyService } from '../vocabulary/vocabulary.service';
 import { YouTubeService } from '../youtube/youtube.service';
+import { PersonalizationService } from '../personalization/personalization.service';
+import type { PathPersonalization } from '../personalization/learner-signals';
 import { GeneratedPath } from '../ai/ai.service';
 import {
   GeneratePathDto,
@@ -20,20 +23,12 @@ import {
   DialogueLineDto,
 } from './dto/paths.dto';
 
-const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+import { CEFR_LEVELS, getMinimumPathCefrLevel } from './path-levels';
+
+export { getMinimumPathCefrLevel };
 
 function normalizeTerm(term: string): string {
   return term.normalize('NFKC').toLocaleLowerCase().replace(/\s+/g, ' ').trim();
-}
-
-export function getMinimumPathCefrLevel(
-  currentCefrLevel: string,
-  targetCefrLevel: string,
-): string {
-  const targetIndex = CEFR_LEVELS.indexOf(targetCefrLevel);
-  const currentIndex = Math.max(0, CEFR_LEVELS.indexOf(currentCefrLevel));
-  const minimumIndex = Math.min(targetIndex, Math.max(currentIndex, targetIndex - 1));
-  return CEFR_LEVELS[minimumIndex];
 }
 
 export function filterGeneratedPathVocabulary(
@@ -41,8 +36,11 @@ export function filterGeneratedPathVocabulary(
   excludedTerms: string[],
   currentCefrLevel: string,
   targetCefrLevel: string,
+  /** Words the learner keeps forgetting: allowed back in at any level. */
+  reviewTerms: string[] = [],
 ): GeneratedPath {
-  const excluded = new Set(excludedTerms.map(normalizeTerm));
+  const review = new Set(reviewTerms.map(normalizeTerm));
+  const excluded = new Set(excludedTerms.map(normalizeTerm).filter((t) => !review.has(t)));
   const currentIndex = CEFR_LEVELS.indexOf(currentCefrLevel);
   const targetIndex = CEFR_LEVELS.indexOf(targetCefrLevel);
   const minimumIndex = Math.min(currentIndex, targetIndex);
@@ -55,13 +53,40 @@ export function filterGeneratedPathVocabulary(
       vocab: stage.vocab.filter((word) => {
         const normalizedTerm = normalizeTerm(word.term);
         const levelIndex = CEFR_LEVELS.indexOf(word.cefrLevel ?? '');
-        const isAllowedLevel = levelIndex >= minimumIndex && levelIndex <= maximumIndex;
+        const isAllowedLevel =
+          review.has(normalizedTerm) || (levelIndex >= minimumIndex && levelIndex <= maximumIndex);
         if (!normalizedTerm || excluded.has(normalizedTerm) || !isAllowedLevel) return false;
         excluded.add(normalizedTerm);
         return true;
       }),
     })),
   };
+}
+
+/**
+ * Keeps recycled words spaced out: at most `max` per stage. Extras move to the
+ * stage with the fewest recycled words, so the AI cannot bunch them together.
+ */
+export function spreadReviewWords(path: GeneratedPath, reviewTerms: string[], max = 2): GeneratedPath {
+  const review = new Set(reviewTerms.map(normalizeTerm));
+  if (review.size === 0 || path.stages.length === 0) return path;
+  const isReview = (term: string) => review.has(normalizeTerm(term));
+  const stages = path.stages.map((stage) => ({ ...stage, vocab: [...stage.vocab] }));
+  const count = (i: number) => stages[i].vocab.filter((v) => isReview(v.term)).length;
+  for (let i = 0; i < stages.length; i++) {
+    while (count(i) > max) {
+      const target = stages
+        .map((_, j) => j)
+        .filter((j) => j !== i)
+        .sort((a, b) => count(a) - count(b) || Math.abs(a - i) - Math.abs(b - i))[0];
+      if (target === undefined || count(target) >= max) break;
+      const extras = stages[i].vocab.filter((v) => isReview(v.term));
+      const moving = extras[extras.length - 1];
+      stages[i].vocab = stages[i].vocab.filter((v) => v !== moving);
+      stages[target].vocab.push(moving);
+    }
+  }
+  return { ...path, stages };
 }
 
 @Injectable()
@@ -73,6 +98,7 @@ export class PathsService {
     private readonly aiService: AiService,
     private readonly vocabularyService: VocabularyService,
     private readonly youtubeService: YouTubeService,
+    private readonly personalization: PersonalizationService,
   ) {}
 
   async createFromAI(
@@ -161,30 +187,35 @@ export class PathsService {
       },
       select: { currentCefrLevel: true },
     });
-    const minimumCefrLevel = getMinimumPathCefrLevel(
+    const baseMinimumCefrLevel = getMinimumPathCefrLevel(
       learningProfile?.currentCefrLevel ?? 'A1',
       dto.targetCefrLevel,
     );
+    // Fit the path to how this learner actually learns (falls back to defaults).
+    const { plan, insight } = await this.personalization.planForPath(
+      userId,
+      targetLang,
+      dto.targetCefrLevel,
+      baseMinimumCefrLevel,
+    );
+    const minimumCefrLevel = plan.minCefrLevel;
     const easierCefrLevels = CEFR_LEVELS.slice(0, CEFR_LEVELS.indexOf(minimumCefrLevel));
-    const priorVocabulary = await this.prisma.vocabularyBase.findMany({
-      where: {
-        languageId: targetLang.id,
-        OR: [
-          { cefrLevel: { in: easierCefrLevels } },
-          {
-            userVocabularies: {
-              some: {
-                userId,
-                memoryStrength: { gte: 1 },
-              },
-            },
-          },
-        ],
-      },
-      select: { term: true },
-    });
-
-    const excludedTerms = priorVocabulary.map((word) => word.term);
+    const [easierVocabulary, knownVocabulary] = await Promise.all([
+      this.prisma.vocabularyBase.findMany({
+        where: { languageId: targetLang.id, cefrLevel: { in: [...easierCefrLevels] } },
+        select: { term: true },
+      }),
+      this.prisma.userVocabulary.findMany({
+        where: { userId, memoryStrength: { gte: 1 }, vocabularyBase: { languageId: targetLang.id } },
+        orderBy: { lastReviewedAt: 'desc' },
+        select: { vocabularyBase: { select: { term: true } } },
+      }),
+    ]);
+    const knownTerms = knownVocabulary.map((v) => v.vocabularyBase.term);
+    // Every excluded word is enforced after generation; the prompt only lists
+    // the learner's own known words (capped) so it stays small as the shared
+    // vocabulary grows. The level rule covers the easier shared words.
+    const excludedTerms = [...easierVocabulary.map((word) => word.term), ...knownTerms];
 
     // Generate path via AI
     const generatedPath = await this.aiService.generateLearningPath(
@@ -194,15 +225,33 @@ export class PathsService {
       dto.targetCefrLevel,
       {
         currentCefrLevel: minimumCefrLevel,
-        excludedTerms,
+        excludedTerms: knownTerms.slice(0, 300),
+        wordsPerStage: plan.wordsPerStage,
+        stageCount: plan.stageCount,
+        reviewTerms: plan.reviewTerms,
+        interestTopics: insight?.interestTopics,
+        guidance: [...plan.promptHints, ...(insight?.pathGuidance ?? [])],
       },
     );
-    const aiResult = filterGeneratedPathVocabulary(
-      generatedPath,
-      excludedTerms,
-      minimumCefrLevel,
-      dto.targetCefrLevel,
+    const aiResult = spreadReviewWords(
+      filterGeneratedPathVocabulary(generatedPath, excludedTerms, minimumCefrLevel, dto.targetCefrLevel, plan.reviewTerms),
+      plan.reviewTerms,
     );
+
+    const includedTerms = new Set(aiResult.stages.flatMap((s) => s.vocab.map((v) => normalizeTerm(v.term))));
+    const recycled = plan.reviewTerms.filter((t) => includedTerms.has(normalizeTerm(t)));
+    const personalization: PathPersonalization = {
+      version: 1,
+      minCefrLevel: plan.minCefrLevel,
+      wordsPerStage: plan.wordsPerStage,
+      stageCount: plan.stageCount,
+      reviewTerms: recycled,
+      reasons: plan.reasons
+        // Only claim recycling for words that made it into the path.
+        .filter((r) => r.code !== 'recycle_weak_words' || recycled.length > 0)
+        .map((r) => (r.code === 'recycle_weak_words' ? { ...r, params: { count: recycled.length } } : r)),
+      focus: insight?.focusAreas?.[0]?.title ?? null,
+    };
 
     const totalWords = aiResult.stages.reduce((sum, s) => sum + s.vocab.length, 0);
 
@@ -221,6 +270,7 @@ export class PathsService {
           targetCefrLevel: dto.targetCefrLevel,
           totalWords,
           createdByUserId: userId,
+          personalization: personalization as unknown as Prisma.InputJsonValue,
         },
       });
       pathTemplateId = pathTemplate.id;
@@ -605,6 +655,8 @@ export class PathsService {
 
   private mapToPathDto(userPath: any): PathDto {
     const template = userPath.pathTemplate;
+    const personalization = (template.personalization ?? null) as PathPersonalization | null;
+    const reviewTerms = new Set((personalization?.reviewTerms ?? []).map(normalizeTerm));
     const stages: PathStageDto[] = template.stages.map((stage: any) => {
       const userStage = userPath.userStages.find((us: any) => us.pathStageId === stage.id);
 
@@ -620,6 +672,7 @@ export class PathsService {
           partOfSpeech: vb.partOfSpeech,
           translation: translation?.translation ?? null,
           exampleSentence: vb.exampleSentence,
+          isReview: reviewTerms.has(normalizeTerm(vb.term)),
         } as PathStageVocabDto;
       });
 
@@ -649,6 +702,9 @@ export class PathsService {
       totalWords: template.totalWords,
       currentStageOrder: userPath.currentStageOrder,
       completedAt: userPath.completedAt,
+      personalization: personalization
+        ? { reasons: personalization.reasons, focus: personalization.focus ?? null, reviewTerms: personalization.reviewTerms }
+        : null,
       stages,
     };
   }

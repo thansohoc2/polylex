@@ -17,6 +17,7 @@ import {
 import { useAuthStore } from '@/store/auth.store';
 import { usePaywallStore } from '@/store/paywall.store';
 import { createBillingApi, createReferralApi, isQuotaExceeded } from './billing';
+import { createPersonalizationApi } from './personalization';
 import { track } from '@/lib/analytics';
 
 // In dev (Vite proxy) leave empty → relative '/api/v1'.
@@ -55,6 +56,7 @@ apiClient.interceptors.response.use(undefined, (error) => {
 
 export const billingApi = createBillingApi(apiClient);
 export const referralApi = createReferralApi(apiClient);
+export const personalizationApi = createPersonalizationApi(apiClient);
 
 // ─── Auth endpoints ───────────────────────────────────────────────────────────
 

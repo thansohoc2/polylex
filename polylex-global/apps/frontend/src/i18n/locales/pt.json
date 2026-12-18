@@ -310,7 +310,8 @@
     "generating": "🤖 IA criando seu roteiro… (30–60 segundos)",
     "generate": "🤖 Criar roteiro",
     "created": "🎉 Roteiro criado!",
-    "failed": "Ocorreu um erro ao criar o roteiro"
+    "failed": "Ocorreu um erro ao criar o roteiro",
+    "activePathExists": "Você já tem um roteiro ativo para este idioma. Termine-o antes de criar um novo."
   },
   "analytics": {
     "title": "Análise",
@@ -640,5 +641,67 @@
   },
   "videos": {
     "tapToUnmute": "Toque para ativar o som"
+  },
+  "personalize": {
+    "title": "Perfil de aprendizagem",
+    "menu": "Perfil de aprendizagem",
+    "menuSub": "A IA lê como você aprende",
+    "aiSays": "Coach de IA · {{language}}",
+    "notEnoughData": "Você acabou de começar, então ainda não há dados suficientes. Revise mais alguns dias e a IA vai entender como você estuda, para que os próximos roteiros combinem mais com você.",
+    "aiPending": "A IA ainda não terminou a análise. Toque em \"Analisar de novo\" para tentar outra vez.",
+    "aiOff": "A análise por IA está desligada no momento. Os números abaixo continuam atualizados.",
+    "updated": "Atualizado {{time}}",
+    "refresh": "Analisar de novo",
+    "refreshing": "Analisando…",
+    "refreshFailed": "Não foi possível analisar de novo. Tente mais tarde.",
+    "loadFailed": "Não foi possível carregar seu perfil de aprendizagem",
+    "noPath": "Crie seu primeiro roteiro e estude alguns dias. Depois a IA vai entender como você aprende para que os próximos roteiros combinem com você.",
+    "stats": {
+      "accuracy": "Palavras lembradas",
+      "activeDays": "Dias de estudo (30 dias)",
+      "streak": "Sequência",
+      "words": "Palavras no baralho"
+    },
+    "strengths": "Pontos fortes",
+    "focus": "Foque em",
+    "nextSteps": "O que fazer agora",
+    "byExercise": "Lembradas por tipo de exercício",
+    "byExerciseNote": "O app escolhe o exercício de cada palavra pelo quanto você a conhece. Os tipos mais difíceis só aparecem quando você já conhece bem a palavra.",
+    "modes": {
+      "flashcard": "Virar cartões",
+      "reverse": "Do significado à palavra",
+      "type_answer": "Digitar a palavra",
+      "context": "Completar a frase",
+      "listening": "Ouvir e reconhecer",
+      "shadowing": "Repetir em voz alta"
+    },
+    "weakWords": "Palavras que você sempre esquece",
+    "nextPath": "Seu próximo roteiro será ajustado",
+    "toRoadmap": "Ir para o Roteiro",
+    "fitTitle": "Por que este roteiro combina com você",
+    "previewTitle": "Este roteiro será ajustado para você",
+    "seeProfile": "Ver perfil de aprendizagem",
+    "pos": {
+      "noun": "Substantivos",
+      "verb": "Verbos",
+      "adjective": "Adjetivos",
+      "adverb": "Advérbios",
+      "phrase": "Expressões"
+    },
+    "reasons": {
+      "new_learner": "Você está começando, então este roteiro usa a configuração padrão. Estude mais alguns dias e os próximos roteiros vão combinar mais com você.",
+      "level_up": "Você lembra {{accuracy}}% das palavras de nível {{from}}, então este roteiro começa no {{to}}.",
+      "level_steady": "Mantendo o nível {{level}}, onde você lembra {{accuracy}}% das palavras.",
+      "level_down": "As palavras de nível {{from}} ainda são difíceis ({{accuracy}}% lembradas), então o roteiro começa mais leve, no {{to}}.",
+      "smaller_stages": "Menos palavras por etapa (você lembra {{accuracy}}%), para fixar cada parte.",
+      "bigger_stages": "Você lembra bem ({{accuracy}}%) e estuda com regularidade, então cada etapa tem mais palavras.",
+      "fewer_stages": "Um roteiro mais curto, no seu ritmo.",
+      "recycle_weak_words": "{{count}} palavras que você sempre esquece voltam, com novas frases de exemplo:",
+      "own_interests": "As frases de exemplo tocam em temas do seu interesse, com base em {{count}} palavras que você mesmo adicionou.",
+      "weak_listening": "Reconhecer palavras de ouvido é difícil para você ({{accuracy}}%): palavras de som parecido ficam em etapas diferentes.",
+      "weak_spelling": "Digitar palavras de memória é difícil para você ({{accuracy}}%): palavras mais fáceis de escrever têm preferência.",
+      "weak_part_of_speech": "{{pos}} são mais difíceis de lembrar ({{accuracy}}%), então cada um ganha um exemplo do uso mais comum.",
+      "returning_after_break": "Bem-vindo de volta depois de {{days}} dias! A primeira etapa é um aquecimento leve."
+    }
   }
 }

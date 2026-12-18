@@ -25,6 +25,7 @@ import { QuickNoteProvider } from '@/contexts/QuickNoteContext';
 import PlanPage from '@/pages/PlanPage';
 import InvitePage from '@/pages/InvitePage';
 import PronunciationGymPage from '@/pages/PronunciationGymPage';
+import LearningProfilePage from '@/pages/LearningProfilePage';
 import { captureReferralFromUrl } from '@/lib/referral';
 import PaywallSheet from '@/components/billing/PaywallSheet';
 import { identify, track } from '@/lib/analytics';
@@ -156,6 +157,7 @@ export default function App() {
             <Route path="plan" element={<PlanPage />} />
             <Route path="invite" element={<InvitePage />} />
             <Route path="pronunciation-gym" element={<PronunciationGymPage />} />
+            <Route path="learning-profile" element={<LearningProfilePage />} />
             <Route path="dialogue/:pathStageId" element={<DialoguePage />} />
             <Route path="videos" element={<VideosHubPage />} />
             <Route path="videos/:pathStageId" element={<VideosPage />} />

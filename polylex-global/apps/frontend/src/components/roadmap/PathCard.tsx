@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import StageRow, { PathStageDto } from './StageRow';
+import PlanReasons from '@/components/personalization/PlanReasons';
+import type { PlanReason } from '@/api/personalization';
 
 export interface PathDto {
   id: string;
@@ -10,6 +12,8 @@ export interface PathDto {
   totalWords: number;
   currentStageOrder: number;
   completedAt?: string | null;
+  /** How the path was fitted to the learner; absent on older paths. */
+  personalization?: { reasons: PlanReason[]; focus: string | null; reviewTerms: string[] } | null;
   stages: PathStageDto[];
 }
 
@@ -60,6 +64,18 @@ export default function PathCard({ path, onStageComplete }: Props) {
           </div>
         </div>
       </div>
+
+      {path.personalization && path.personalization.reasons.length > 0 && (
+        <details className="group mb-4 rounded-2xl bg-[var(--color-card-2)] px-3 py-2.5">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-[var(--color-ink)]">
+            <span>✨ {t('personalize.fitTitle')}</span>
+            <span aria-hidden="true" className="text-[var(--color-ink-3)] transition-transform group-open:rotate-180">⌄</span>
+          </summary>
+          <div className="mt-3">
+            <PlanReasons reasons={path.personalization.reasons} reviewTerms={path.personalization.reviewTerms} />
+          </div>
+        </details>
+      )}
 
       {/* Divider */}
       <div className="mb-4 h-px bg-[var(--color-line)]" />

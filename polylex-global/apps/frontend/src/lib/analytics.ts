@@ -23,7 +23,8 @@ export type AnalyticsEvent =
   | 'pronunciation_assessed'
   | 'invite_shared'
   | 'referral_redeemed'
-  | 'pronunciation_gym_round';
+  | 'pronunciation_gym_round'
+  | 'learning_profile_refreshed';
 
 type Primitive = string | number | boolean | null;
 export type AnalyticsProps = Record<string, Primitive>;

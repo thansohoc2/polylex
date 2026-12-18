@@ -3,7 +3,9 @@ import { X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { pathApi, languageApi } from '@/api/client';
+import { pathApi, languageApi, personalizationApi } from '@/api/client';
+import type { PlanReason } from '@/api/personalization';
+import PlanReasons from '@/components/personalization/PlanReasons';
 import { useUserDefaults } from '@/hooks/useUserDefaults';
 import type { PathDto } from './PathCard';
 
@@ -33,6 +35,7 @@ export default function PathGeneratorSheet({ isOpen, onClose, onCreated }: Props
   const [cefrLevel, setCefrLevel] = useState(defaults.currentCefrLevel);
   const [isLoading, setIsLoading] = useState(false);
   const [languages, setLanguages] = useState<Language[]>([]);
+  const [fit, setFit] = useState<{ reasons: PlanReason[]; reviewTerms: string[] } | null>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -47,6 +50,23 @@ export default function PathGeneratorSheet({ isOpen, onClose, onCreated }: Props
       languageApi.getAll().then(setLanguages).catch(() => {});
     }
   }, [isOpen]);
+
+  // Show how the new path will be fitted to this learner before they create it.
+  useEffect(() => {
+    if (!isOpen || !targetLangCode) return;
+    let cancelled = false;
+    personalizationApi
+      .getInsight(targetLangCode, cefrLevel)
+      .then((data) => {
+        if (!cancelled) setFit(data ? { reasons: data.plan.reasons, reviewTerms: data.plan.reviewTerms } : null);
+      })
+      .catch(() => {
+        if (!cancelled) setFit(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, targetLangCode, cefrLevel]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,7 +92,7 @@ export default function PathGeneratorSheet({ isOpen, onClose, onCreated }: Props
         return;
       }
       if (msg?.includes('active learning path for this language')) {
-        toast.error('Bạn đã có lộ trình đang học cho ngôn ngữ này. Hoàn tất nó trước khi tạo mới.');
+        toast.error(t('generator.activePathExists'));
         return;
       }
       toast.error(msg ?? t('generator.failed'));
@@ -96,7 +116,7 @@ export default function PathGeneratorSheet({ isOpen, onClose, onCreated }: Props
 
       {/* Sheet */}
       <div
-        className="relative z-10 w-full max-w-md rounded-t-3xl bg-card p-6 pb-20 shadow-pop"
+        className="relative z-10 max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-card p-6 pb-20 shadow-pop"
       >
         {/* Handle */}
         <div className="mx-auto mb-4 h-1 w-12 rounded-full bg-line" />
@@ -104,7 +124,6 @@ export default function PathGeneratorSheet({ isOpen, onClose, onCreated }: Props
         {/* Header */}
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
-            <span className="text-xl">🤖</span>
             {t('generator.title')}
           </h2>
           {!isLoading && (
@@ -179,6 +198,24 @@ export default function PathGeneratorSheet({ isOpen, onClose, onCreated }: Props
             </select>
           </div>
 
+          {fit && fit.reasons.length > 0 && (
+            <div className="rounded-2xl bg-card-2 p-3">
+              <p className="mb-2 text-sm font-semibold text-ink">✨ {t('personalize.previewTitle')}</p>
+              <PlanReasons reasons={fit.reasons.slice(0, 4)} reviewTerms={fit.reviewTerms} />
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  navigate('/learning-profile');
+                }}
+                disabled={isLoading}
+                className="mt-2 text-xs font-semibold text-grape"
+              >
+                {t('personalize.seeProfile')} →
+              </button>
+            </div>
+          )}
+
           {/* Submit */}
           <button
             type="submit"
@@ -196,7 +233,7 @@ export default function PathGeneratorSheet({ isOpen, onClose, onCreated }: Props
               </span>
             ) : (
               <span className="flex items-center justify-center gap-2">
-                🤖 {t('generator.generate')}
+                {t('generator.generate')}
               </span>
             )}
           </button>

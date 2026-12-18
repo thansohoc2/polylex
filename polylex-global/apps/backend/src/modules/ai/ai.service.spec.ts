@@ -1,5 +1,5 @@
 import { ServiceUnavailableException } from '@nestjs/common';
-import { AiService } from './ai.service';
+import { AiService, buildPersonalBlock, spreadOverStages } from './ai.service';
 
 describe('AiService.generateWordAnalysis', () => {
   it('returns valid analysis when Gemini JSON is well-formed', async () => {
@@ -107,5 +107,53 @@ describe('AiService.generateWordAnalysis', () => {
     await expect(service.generateWordAnalysis('hello', 'en', 'vi', 'A2', 'noun')).rejects.toBeInstanceOf(
       ServiceUnavailableException,
     );
+  });
+});
+
+describe('personalized path prompt', () => {
+  it('deals recycled words out over stages, two at most each', () => {
+    expect(spreadOverStages(['a', 'b', 'c', 'd', 'e', 'f'], 4)).toEqual([['a', 'e'], ['b', 'f'], ['c'], ['d']]);
+    expect(spreadOverStages(['a'], 5)).toEqual([['a']]);
+  });
+
+  it('adds nothing without personalization, and the stage plan with it', () => {
+    expect(buildPersonalBlock()).toBe('');
+    expect(buildPersonalBlock({ currentCefrLevel: 'A2', excludedTerms: [] })).toBe('');
+    const block = buildPersonalBlock({
+      currentCefrLevel: 'A2',
+      excludedTerms: [],
+      stageCount: [4, 5],
+      reviewTerms: ['archive', 'postpone', 'organize'],
+      interestTopics: ['cooking'],
+      guidance: ['Start gently'],
+    });
+    expect(block).toContain('stage 1: ["archive"]; stage 2: ["postpone"]; stage 3: ["organize"]');
+    expect(block).toContain('cooking');
+    expect(block).toContain('- Start gently');
+  });
+});
+
+describe('AiService.analyzeLearner', () => {
+  it('accepts list items the model wraps in objects, and trims long lists', async () => {
+    const config = { get: jest.fn((key: string) => (key === 'GEMINI_ENABLED' ? true : undefined)) } as any;
+    const service = new AiService(config);
+    (service as any).geminiJson = {
+      generateContent: jest.fn().mockResolvedValue({
+        response: {
+          text: () =>
+            JSON.stringify({
+              summary: 'Bạn học đều.',
+              strengths: ['a', 'b', 'c', 'd'],
+              focusAreas: [{ title: 'Động từ', detail: 'postpone, organize' }],
+              nextSteps: [{ title: 'Ôn tập', detail: 'mỗi ngày' }],
+              interestTopics: ['cooking'],
+              pathGuidance: ['Give verbs context'],
+            }),
+        },
+      }),
+    };
+    const result = await service.analyzeLearner({ signals: {}, plan: {}, targetLanguage: 'English', nativeLanguage: 'Vietnamese', features: [] });
+    expect(result.strengths).toHaveLength(3);
+    expect(result.nextSteps).toEqual(['Ôn tập: mỗi ngày']);
   });
 });

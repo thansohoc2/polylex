@@ -9,7 +9,7 @@ Tài liệu này mô tả những gì nhánh này thêm vào, việc **bắt bu�
    openssl rand -base64 48   # chạy 2 lần, mỗi secret một giá trị khác nhau
    ```
    Đổi xong thì mọi người dùng phải đăng nhập lại một lần. Backend in dòng `[Security] ...` lúc khởi động nếu vẫn còn dùng secret mẫu hoặc secret đã lộ.
-2. **Chạy migration** `20261218000000_add_billing_and_usage` và `20261218010000_add_referrals`. Cả hai chỉ thêm cột và bảng, không đụng dữ liệu cũ:
+2. **Chạy migration** `20261218000000_add_billing_and_usage`, `20261218010000_add_referrals` và `20261218020000_add_learner_insights`. Cả hai chỉ thêm cột và bảng, không đụng dữ liệu cũ:
    ```bash
    npm run migrate:deploy --workspace=apps/backend
    ```
@@ -79,9 +79,40 @@ Tài liệu này mô tả những gì nhánh này thêm vào, việc **bắt bu�
 - Điểm từng cặp lưu trên máy. Trang tự gợi ý cặp chưa luyện hoặc cặp yếu nhất.
 - Không tốn chi phí server vì dùng giọng đọc của thiết bị. Giọng đọc được gọi ngay trong cú chạm để iOS Safari cho phép phát.
 
+### Cá nhân hóa lộ trình theo cách học của từng người
+Mỗi lần tạo lộ trình, backend đọc lại quá trình học của người đó rồi điều chỉnh lộ trình mới.
+
+**1. Đo (không dùng AI, `personalization/learner-signals.ts`).** Từ 90 ngày lịch sử ôn tập, tính ra:
+- tỉ lệ nhớ chung, theo xu hướng, theo dạng bài, theo trình độ CEFR và theo từ loại;
+- số ngày học, chuỗi ngày, số ngày nghỉ gần nhất;
+- những từ hay quên, những từ người học tự thêm (sở thích), tốc độ đi hết mỗi chặng của các lộ trình cũ.
+
+**2. Quyết định (quy tắc cố định, dễ kiểm chứng, `planPath`).**
+
+| Tín hiệu | Điều chỉnh |
+|---|---|
+| Nhớ ≥85% từ ở trình độ khởi điểm (≥40 lần trả lời) | Bắt đầu cao hơn một bậc |
+| Nhớ <55% (≥30 lần) | Bắt đầu thấp hơn một bậc |
+| Nhớ <60% hoặc ≥8 từ hay quên | Chặng nhỏ, 6–8 từ |
+| Nhớ ≥85% và học ≥12 ngày/tháng | Chặng lớn, 12–15 từ |
+| Mỗi chặng mất ≥7 ngày, hoặc bỏ dở lộ trình cũ | Ít chặng hơn, 4–5 chặng |
+| Nghỉ ≥14 ngày | Chặng 1 là chặng khởi động nhẹ |
+| Có từ hay quên | Tối đa 8 từ được đưa lại, rải đều tối đa 2 từ mỗi chặng, kèm câu ví dụ mới |
+| Nghe, gõ từ hoặc một từ loại thấp hơn mức chung >15 điểm | Hướng dẫn riêng cho AI khi chọn từ và viết câu ví dụ |
+| ≥5 từ tự thêm | Câu ví dụ gắn với chủ đề người học quan tâm |
+
+**3. Diễn giải (Gemini, `AiService.analyzeLearner`).** AI viết nhận xét ngắn, điểm mạnh, việc nên tập trung, việc nên làm tiếp (chỉ nhắc tính năng có thật trong app), và vài gợi ý cho lần tạo lộ trình sau. Kết quả lưu ở bảng `learner_insights`. AI chỉ chạy lại khi dữ liệu thay đổi và bản cũ đã quá 6 giờ, hoặc khi người học bấm "Phân tích lại" (cách nhau tối thiểu 2 phút). Nếu AI lỗi, lộ trình vẫn được tạo bằng quy tắc ở bước 2.
+
+**Người học thấy gì:**
+- Trang **Hồ sơ học tập** (`/learning-profile`, có ở Trang chủ và Hồ sơ): nhận xét của AI, số liệu, tỉ lệ nhớ theo dạng bài, từ hay quên, và lộ trình tiếp theo sẽ được điều chỉnh ra sao.
+- Màn **Tạo lộ trình** cho xem trước các điều chỉnh, theo đúng trình độ mục tiêu đang chọn.
+- Mỗi lộ trình đã cá nhân hóa có mục **"Vì sao lộ trình này hợp với bạn"**.
+
+API: `GET /personalization/insight?languageCode=&targetCefrLevel=` (30 lần/giờ), `POST /personalization/insight/refresh` (10 lần/giờ, gửi kèm kết quả Gym phát âm).
+
 ### Đo lường (PostHog, tùy chọn)
 - Không cài SDK, không tự động ghi lại thao tác. Khi không có `VITE_POSTHOG_KEY` thì không gửi gì.
-- Các event: `app_opened`, `signup_completed`, `onboarding_completed`, `review_session_started/completed`, `quota_exceeded`, `paywall_viewed`, `upgrade_clicked`, `pronunciation_assessed`, `invite_shared`, `referral_redeemed`, `pronunciation_gym_round`.
+- Các event: `app_opened`, `signup_completed`, `onboarding_completed`, `review_session_started/completed`, `quota_exceeded`, `paywall_viewed`, `upgrade_clicked`, `pronunciation_assessed`, `invite_shared`, `referral_redeemed`, `pronunciation_gym_round`, `learning_profile_refreshed`.
 - Chỉ gửi id ẩn danh và thuộc tính có kiểu cố định. **Không** gửi nội dung từ vựng, email, tên hay token.
 
 ## 3. Biến môi trường mới
@@ -112,6 +143,7 @@ Frontend (biến build):
 - Chạy thật luồng mời: mở link mời, đăng ký trên giao diện di động, cả hai bên nhận đúng 7 ngày Pro. Các trường hợp tự mời, mã sai, dùng mã lần hai và khách đều bị từ chối đúng mã lỗi. Job dọn khách chỉ xóa đúng tài khoản khách cũ không hoạt động.
 - Chạy thật phòng gym: một lượt 10 từ, điểm được lưu và gợi ý chuyển sang cặp tiếp theo.
 - Chạy thật với Postgres và Redis local: migration áp dụng thành công, paywall bật lên khi hết lượt và bộ đếm không bị trừ quá, rate limit trả 429 từ lần đăng nhập thứ 11, Swagger trả 404 khi chạy production.
+- Cá nhân hóa (cập nhật cuối): backend 102/102 test Jest, web `test:web` đạt (57 unit test, i18n 577 khóa), Playwright 11/11 gồm trợ năng cho `/learning-profile`. Đã chạy thật với Gemini cho 3 người học giả lập (nhớ tốt, nhớ kém, nghỉ 30 ngày): người nhớ tốt nhận lộ trình B2 với chặng 8–11 từ; người nhớ kém nhận 4 chặng 6–7 từ, bắt đầu từ A1, có 6 từ hay quên được rải mỗi chặng 1–2 từ; người nghỉ lâu nhận 4 chặng có chặng khởi động. Tài khoản thử là `persona-*@example.test`, chỉ có ở database local.
 - **Chưa kiểm tra với Azure thật** vì chưa có key. Định dạng phản hồi lấy theo tài liệu Azure và được kiểm bằng unit test; cần thử một lần với key thật.
 - **Chưa thử đăng nhập Google/Apple thật** sau khi thêm kiểm tra audience, vì cần tài khoản thật. Logic được kiểm bằng unit test. Xem mục 1, bước 3.
 - **Lưu ý khi chạy e2e local:** cổng 4173 đang bị container `web-app-1` của một dự án khác chiếm, khiến Playwright dùng nhầm server đó và báo lỗi giả. Tắt container đó, hoặc chạy e2e trên cổng khác.

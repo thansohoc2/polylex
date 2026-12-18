@@ -96,6 +96,14 @@ export default function DashboardPage() {
       onClick: () => navigate('/review/quicknotes'),
     },
     {
+      key: 'learning-profile',
+      icon: '🧭',
+      chip: 'var(--color-ok-soft)',
+      label: t('personalize.menu'),
+      sub: t('personalize.menuSub'),
+      onClick: () => navigate('/learning-profile'),
+    },
+    {
       key: 'gym',
       icon: '🎧',
       chip: 'var(--color-coral-soft)',
@@ -119,14 +127,7 @@ export default function DashboardPage() {
       sub: t('dashboard.leaderboardShort'),
       onClick: () => navigate('/leaderboard'),
     },
-    {
-      key: 'analytics',
-      icon: '📊',
-      chip: 'var(--color-ok-soft)',
-      label: t('profile.analyticsMenu'),
-      sub: t('dashboard.analyticsShort'),
-      onClick: () => navigate('/analytics'),
-    },
+
     {
       key: 'invite',
       icon: '🎁',

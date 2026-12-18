@@ -310,7 +310,8 @@
     "generating": "🤖 AI is creating your path… (30–60 seconds)",
     "generate": "🤖 Create path",
     "created": "🎉 Learning path created!",
-    "failed": "An error occurred while creating the path"
+    "failed": "An error occurred while creating the path",
+    "activePathExists": "You already have an active path for this language. Finish it before creating a new one."
   },
   "analytics": {
     "title": "Analytics",
@@ -640,5 +641,67 @@
   },
   "videos": {
     "tapToUnmute": "Tap to unmute"
+  },
+  "personalize": {
+    "title": "Learning profile",
+    "menu": "Learning profile",
+    "menuSub": "AI reads how you learn",
+    "aiSays": "AI coach · {{language}}",
+    "notEnoughData": "You've just started, so there isn't enough to go on yet. Review for a few more days and the AI will learn how you study, so your next paths fit you better.",
+    "aiPending": "The AI hasn't finished its analysis. Tap \"Analyse again\" to retry.",
+    "aiOff": "AI analysis is switched off for now. The numbers below still update.",
+    "updated": "Updated {{time}}",
+    "refresh": "Analyse again",
+    "refreshing": "Analysing…",
+    "refreshFailed": "Couldn't analyse again. Please try later.",
+    "loadFailed": "Couldn't load your learning profile",
+    "noPath": "Create your first path and study for a few days. The AI will then read how you learn so your next paths fit you.",
+    "stats": {
+      "accuracy": "Words remembered",
+      "activeDays": "Study days (30 days)",
+      "streak": "Day streak",
+      "words": "Words in your deck"
+    },
+    "strengths": "Strengths",
+    "focus": "Focus on",
+    "nextSteps": "What to do next",
+    "byExercise": "Remembered by exercise type",
+    "byExerciseNote": "The app picks the exercise for each word from how well you know it. Harder types only appear once you know a word fairly well.",
+    "modes": {
+      "flashcard": "Flip cards",
+      "reverse": "Meaning to word",
+      "type_answer": "Type the word",
+      "context": "Fill in the sentence",
+      "listening": "Hear and recognise",
+      "shadowing": "Say it aloud"
+    },
+    "weakWords": "Words you keep forgetting",
+    "nextPath": "Your next path will be adjusted",
+    "toRoadmap": "Go to Roadmap",
+    "fitTitle": "Why this path fits you",
+    "previewTitle": "This path will be adjusted for you",
+    "seeProfile": "See learning profile",
+    "pos": {
+      "noun": "Nouns",
+      "verb": "Verbs",
+      "adjective": "Adjectives",
+      "adverb": "Adverbs",
+      "phrase": "Phrases"
+    },
+    "reasons": {
+      "new_learner": "You're just starting, so this path uses the standard setup. Study a few more days and your next paths will fit you better.",
+      "level_up": "You remember {{accuracy}}% of {{from}} words, so this path starts at {{to}}.",
+      "level_steady": "Staying at {{level}}, where you remember {{accuracy}}% of words.",
+      "level_down": "{{from}} words are still hard for you ({{accuracy}}% remembered), so this path starts gentler, at {{to}}.",
+      "smaller_stages": "Fewer words per stage (you remember {{accuracy}}%), so each part sticks.",
+      "bigger_stages": "You remember well ({{accuracy}}%) and study regularly, so each stage has more words.",
+      "fewer_stages": "A shorter path that suits your pace.",
+      "recycle_weak_words": "{{count}} words you keep forgetting are back, with new example sentences:",
+      "own_interests": "Example sentences touch on topics you care about, based on {{count}} words you added yourself.",
+      "weak_listening": "Recognising words by ear is hard for you ({{accuracy}}%): words that sound alike go in different stages.",
+      "weak_spelling": "Typing words from memory is hard for you ({{accuracy}}%): words that are easier to spell are preferred.",
+      "weak_part_of_speech": "{{pos}} are harder for you to remember ({{accuracy}}%), so each gets an example of its most common use.",
+      "returning_after_break": "Welcome back after {{days}} days! The first stage is a gentle warm-up."
+    }
   }
 }
