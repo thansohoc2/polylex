@@ -51,7 +51,7 @@ jobs:
 
   # Builds ready-to-run images and pushes them to the private GitHub Container
   # Registry, so a machine can run production without the source code
-  # (see polylex-global/deploy/windows/README.md).
+  # (see polylex-global/deploy/images/ (WINDOWS.md, UBUNTU.md)).
   publish-images:
     needs: web-quality
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
@@ -124,6 +124,21 @@ jobs:
           $tag = "sha-$($env:GITHUB_SHA.Substring(0, 7))"
           & (Join-Path $env:POLYLEX_DIR 'update.ps1') -Tag $tag
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  # Optional: updates an Ubuntu server that runs the published images.
+  # Runs only when the repository variable UBUNTU_DEPLOY_ENABLED is "true" and a
+  # self-hosted runner with the "polylex-images" label is online on that server.
+  deploy-ubuntu:
+    needs: publish-images
+    if: github.event_name == 'push' && vars.UBUNTU_DEPLOY_ENABLED == 'true'
+    runs-on: [self-hosted, linux, polylex-images]
+    steps:
+      - name: Pull the new images and restart
+        shell: bash
+        env:
+          POLYLEX_DIR: ${{ vars.UBUNTU_POLYLEX_DIR || '/opt/polylex' }}
+        run: |
+          "$POLYLEX_DIR/update.sh" --tag "sha-${GITHUB_SHA::7}"
 
   deploy:
     needs: web-quality

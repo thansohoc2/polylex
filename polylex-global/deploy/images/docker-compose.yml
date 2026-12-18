@@ -1,5 +1,5 @@
 # PolyLex production stack that runs from published images (no source code).
-# Used on Windows with Docker Desktop; works the same on any Docker host.
+# Used on Windows (Docker Desktop) and Ubuntu (Docker Engine): see WINDOWS.md, UBUNTU.md.
 # Settings come from .env (next to this file) and secrets from backend.env.
 name: polylex
 

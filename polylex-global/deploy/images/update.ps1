@@ -49,7 +49,7 @@ function Get-History {
 
 foreach ($file in 'docker-compose.yml', '.env', 'backend.env') {
   if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot $file))) {
-    throw "Missing $file in $PSScriptRoot. See README.md (steps 3 and 4)."
+    throw "Missing $file in $PSScriptRoot. See WINDOWS.md (steps 3 and 4)."
   }
 }
 
