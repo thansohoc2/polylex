@@ -52,7 +52,10 @@ export default function VideosHubPage() {
         }),
       );
 
-      setVideos(results.flat());
+      const all = results.flat();
+      setVideos(all);
+      // Start the first video right away instead of waiting for a tap.
+      setExpandedVideoId((current) => current ?? all[0]?.id ?? null);
     } catch {
       setVideos([]);
       setLoadFailed(true);

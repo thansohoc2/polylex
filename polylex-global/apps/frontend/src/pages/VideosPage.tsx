@@ -21,7 +21,10 @@ export default function VideosPage() {
     pathApi
       .getStageVideos(pathStageId)
       .then((response) => {
-        setVideos(response.data || []);
+        const list = response.data || [];
+        setVideos(list);
+        // Start the first video right away instead of waiting for a tap.
+        setExpandedVideoId((current) => current ?? list[0]?.id ?? null);
         setStageTitle(response.stageTitle || '');
       })
       .catch(() => setError(true))
