@@ -4,21 +4,21 @@ import { AiService, AiHintDto } from './ai.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { AuthUser, CurrentUser } from '../auth/decorators/current-user.decorator';
 import { EntitlementsService } from '../billing/entitlements.service';
-import { IsString } from 'class-validator';
+import { IsOptional, IsString, MaxLength } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 class ContextSentenceDto {
-  @ApiProperty() @IsString() term: string;
+  @ApiProperty() @IsString() @MaxLength(120) term: string;
   @ApiProperty() @IsString() languageCode: string;
   @ApiProperty() @IsString() cefrLevel: string;
 }
 
 class WordAnalysisDto {
-  @ApiProperty() @IsString() term: string;
+  @ApiProperty() @IsString() @MaxLength(120) term: string;
   @ApiProperty() @IsString() languageCode: string;
   @ApiProperty() @IsString() nativeLanguageCode: string;
-  @ApiProperty({ required: false }) @IsString() cefrLevel?: string;
-  @ApiProperty({ required: false }) @IsString() partOfSpeech?: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() cefrLevel?: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() partOfSpeech?: string;
 }
 
 @ApiTags('ai')

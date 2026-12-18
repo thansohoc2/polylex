@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { track } from '@/lib/analytics';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ArrowLeft } from 'lucide-react';
@@ -77,6 +78,7 @@ export default function OnboardingPage() {
 
       const updated = await userApi.getMe();
       setUser(updated);
+      track('onboarding_completed', { createdPath: createPath, targetLanguage: targetLanguageCode, cefr: cefrLevel });
       navigate(createPath ? '/roadmap' : '/dashboard');
     } catch {
       setError(t('onboarding.errors.saveFailed'));

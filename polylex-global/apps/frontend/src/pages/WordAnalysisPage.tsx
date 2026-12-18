@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
+import { isQuotaExceeded } from '@/api/billing';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Loader2, Sparkles } from 'lucide-react';
 import { apiClient } from '@/api/client';
 import { useAuthStore } from '@/store/auth.store';
@@ -17,8 +19,12 @@ const sectionOrder = [
   { key: 'collocations', label: 'Collocations' },
 ] as const;
 
+/** Translated at render time so a language switch does not refetch (and re-spend quota). */
+const QUOTA_ERROR = 'QUOTA_EXCEEDED';
+
 export default function WordAnalysisPage() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const user = useAuthStore((s) => s.user);
   const [analysis, setAnalysis] = useState<WordAnalysisResult | null>(null);
@@ -57,7 +63,11 @@ export default function WordAnalysisPage() {
         setAnalysis(response.data as WordAnalysisResult);
       } catch (err: unknown) {
         if (ignore) return;
-        const message = err instanceof Error ? err.message : 'Unable to load word analysis right now.';
+        const message = isQuotaExceeded(err)
+          ? QUOTA_ERROR
+          : err instanceof Error
+            ? err.message
+            : 'Unable to load word analysis right now.';
         setError(message);
         setAnalysis(null);
       } finally {
@@ -129,7 +139,11 @@ export default function WordAnalysisPage() {
           ) : error ? (
             <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
               <p className="font-semibold">We couldn’t generate the analysis.</p>
-              <p className="mt-1">{error}</p>
+              <p className="mt-1">
+                {error === QUOTA_ERROR
+                  ? t('billing.limitReached', { feature: t('billing.features.ai_word_analysis') })
+                  : error}
+              </p>
               <button
                 type="button"
                 onClick={() => window.location.reload()}

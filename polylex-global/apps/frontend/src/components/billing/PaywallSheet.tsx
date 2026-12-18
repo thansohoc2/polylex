@@ -50,7 +50,7 @@ export default function PaywallSheet() {
 
   return (
     <BottomSheet isOpen={isOpen} onClose={close} title={headline}>
-      <div className="space-y-5 pb-2">
+      <div className="space-y-5 px-5 pt-4 pb-8">
         <div
           className="rounded-[var(--radius-card)] p-4 text-white shadow-coral"
           style={{ background: 'linear-gradient(135deg, var(--color-grape), var(--color-coral))' }}

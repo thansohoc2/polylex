@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { track } from '@/lib/analytics';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/auth.store';
@@ -45,6 +46,7 @@ export default function RegisterPage() {
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
       const tokens = await authApi.register({ ...form, timezone });
       setTokens(tokens);
+      track('signup_completed', { method: 'email' });
       const user = await userApi.getMe();
       setUser(user);
       navigate('/roadmap');

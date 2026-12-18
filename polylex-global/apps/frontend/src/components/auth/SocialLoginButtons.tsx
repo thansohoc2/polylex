@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { track } from '@/lib/analytics';
 import { Capacitor } from '@capacitor/core';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -18,6 +19,7 @@ export default function SocialLoginButtons() {
 
   const handleSuccess = async (result: SocialLoginResult) => {
     setTokens(result);
+    if (result.isNewUser) track('signup_completed', { method: 'social' });
     const user = await userApi.getMe();
     setUser(user);
     const needsOnboarding = result.isNewUser && !user.isOnboarded;
