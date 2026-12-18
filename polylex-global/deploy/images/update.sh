@@ -76,7 +76,7 @@ on_error() {
 trap on_error ERR
 
 step "Check that Docker is running"
-docker info --format '{{.ServerVersion}}'
+docker version --format 'Docker {{.Server.Version}}'
 
 step "Download images ($TAG)"
 docker compose pull

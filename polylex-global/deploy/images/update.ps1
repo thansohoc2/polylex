@@ -74,7 +74,7 @@ if (-not $Tag) { $Tag = if ($settings['POLYLEX_TAG']) { $settings['POLYLEX_TAG']
 $env:POLYLEX_TAG = $Tag
 
 try {
-  Invoke-Native 'Check that Docker is running' { docker info --format '{{.ServerVersion}}' }
+  Invoke-Native 'Check that Docker is running' { docker version --format 'Docker {{.Server.Version}}' }
 
   Invoke-Native "Download images ($Tag)" { docker compose pull }
 
