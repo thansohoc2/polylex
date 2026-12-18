@@ -8,7 +8,7 @@ export function publicWebOrigin(): string {
   const configured = (import.meta.env.VITE_PUBLIC_WEB_URL as string | undefined)?.trim();
   if (configured) return configured.replace(/\/+$/, '');
   if (typeof window !== 'undefined' && window.location.protocol.startsWith('http')) return window.location.origin;
-  return 'https://ebms.store';
+  return 'https://vocafree.com';
 }
 
 export function inviteLink(code: string): string {

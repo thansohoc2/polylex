@@ -6,7 +6,7 @@ import { Capacitor } from '@capacitor/core';
  * that YouTube receives a valid `origin`/referrer — loading it from the local
  * `capacitor://localhost` bundle triggers YouTube Error 153.
  */
-const PROXY_ORIGIN = 'https://ebms.store';
+const PROXY_ORIGIN = 'https://vocafree.com';
 
 /**
  * Build the URL for the YouTube HTML proxy (`public/youtube.html`).

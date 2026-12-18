@@ -29,7 +29,7 @@ export default defineConfig({
     // ✅ chỉ dùng cho local dev
     proxy: {
       '/api': {
-        target: process.env.VITE_API_PROXY_TARGET || 'https://ebms.store',
+        target: process.env.VITE_API_PROXY_TARGET || 'https://vocafree.com',
         changeOrigin: true,
         secure: true,
       },

@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** Absolute backend API base URL, e.g. https://ebms.store/api/v1
+  /** Absolute backend API base URL, e.g. https://vocafree.com/api/v1
    * Leave empty in dev — Vite proxy routes /api → localhost:8000 */
   readonly VITE_API_BASE_URL?: string;
   readonly VITE_GOOGLE_CLIENT_ID_WEB?: string;

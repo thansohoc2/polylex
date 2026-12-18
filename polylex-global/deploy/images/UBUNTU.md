@@ -128,21 +128,46 @@ mới, hãy tắt bản cũ (`docker compose -f docker-compose.deploy.yml down` 
 mục deploy cũ) và tắt job `deploy` cũ trong workflow. Nếu không, mỗi lần push
 `main`, job cũ sẽ chạy lại bản cũ trên cổng 8001/8002.
 
-## 7. Đưa ra Internet
+## 7. Đưa ra Internet (tên miền vocafree.com)
 
-Bản web gọi API ở `https://ebms.store/api/v1`. Vì vậy, tên miền `ebms.store` phải
-trỏ về server này. Chọn một trong hai cách:
+Bản web và app điện thoại gọi API ở `https://vocafree.com/api/v1`. File âm thanh
+nằm ở `https://media.vocafree.com`.
 
-- **Nginx hoặc Caddy** có HTTPS, chuyển tiếp tới `http://127.0.0.1:8002`. Ví dụ
-  Caddy, chỉ cần 2 dòng trong `/etc/caddy/Caddyfile`:
-  ```
-  ebms.store {
-      reverse_proxy 127.0.0.1:8002
-  }
-  ```
-- **Cloudflare Tunnel**: không cần mở cổng trên server.
+**DNS (Cloudflare):**
 
-Frontend tự chuyển `/api` sang backend.
+| Tên | Loại | Giá trị | Proxy |
+|---|---|---|---|
+| `vocafree.com` | A | IP server | Tạm để DNS only (xám) đến khi có chứng chỉ |
+| `www` | CNAME | `vocafree.com` | như trên |
+| `api` | A | IP server | như trên |
+
+`media.vocafree.com` **không** tạo bằng tay. Vào Cloudflare > R2 > bucket đang dùng >
+Settings > **Custom Domains** > Connect domain > `media.vocafree.com`. Sau đó
+sửa `R2_PUBLIC_URL=https://media.vocafree.com` trong `backend.env`.
+
+**Nginx và HTTPS trên server:**
+
+```bash
+apt-get install -y nginx certbot python3-certbot-nginx
+```
+
+Chép nội dung file `.ngnix` ở gốc repo vào `/etc/nginx/sites-available/polylex`, rồi:
+
+```bash
+ln -sf /etc/nginx/sites-available/polylex /etc/nginx/sites-enabled/polylex && rm -f /etc/nginx/sites-enabled/default && nginx -t && systemctl reload nginx
+```
+
+Khi `dig +short vocafree.com` đã ra IP server:
+
+```bash
+certbot --nginx -d vocafree.com -d www.vocafree.com -d api.vocafree.com --redirect
+```
+
+Sau đó có thể bật lại Proxy (đám mây cam) trên Cloudflare, với SSL/TLS mode là
+**Full (strict)**.
+
+**Tường lửa:** Docker mở cổng 8002 ra ngoài và bỏ qua `ufw`. Dùng Firewall của
+Vultr (hoặc nhà cung cấp server) chỉ cho phép 22, 80, 443.
 
 ## 8. Tự cập nhật mỗi khi push `main` (tùy chọn)
 

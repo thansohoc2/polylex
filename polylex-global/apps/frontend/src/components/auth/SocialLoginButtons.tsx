@@ -93,7 +93,7 @@ export default function SocialLoginButtons() {
       const { SignInWithApple } = await import('@capacitor-community/apple-sign-in');
       const result = await SignInWithApple.authorize({
         clientId: import.meta.env.VITE_APPLE_BUNDLE_ID ?? 'com.truongphatlab.polylex.app',
-        redirectURI: 'https://ebms.store/auth/apple/callback',
+        redirectURI: 'https://vocafree.com/auth/apple/callback',
         scopes: 'email name',
       });
       const token = result.response.identityToken;
@@ -108,7 +108,7 @@ export default function SocialLoginButtons() {
     window.AppleID.auth.init({
       clientId: serviceId,
       scope: 'name email',
-      redirectURI: 'https://ebms.store/auth/apple/callback',
+      redirectURI: 'https://vocafree.com/auth/apple/callback',
       usePopup: true,
     });
     const response = await window.AppleID.auth.signIn();

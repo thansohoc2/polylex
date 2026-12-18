@@ -76,7 +76,7 @@ export class AuthController {
    * Apple server-to-server notification webhook.
    * Apple POSTs application/x-www-form-urlencoded with a `payload` field
    * containing a signed JWT. Register this URL in Apple Developer Portal:
-   * https://ebms.store/api/v1/auth/apple/notifications
+   * https://vocafree.com/api/v1/auth/apple/notifications
    */
   @Post('apple/notifications')
   @SkipThrottle()
