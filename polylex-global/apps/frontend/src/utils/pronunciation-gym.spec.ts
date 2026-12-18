@@ -1,5 +1,16 @@
+import { existsSync } from 'fs';
+import path from 'path';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { CONTRASTS, accuracyOf, buildRound, loadStats, recommendContrast, recordRound } from './pronunciation-gym';
+import {
+  CONTRASTS,
+  accuracyOf,
+  buildRound,
+  gymAudioFile,
+  gymWords,
+  loadStats,
+  recommendContrast,
+  recordRound,
+} from './pronunciation-gym';
 
 describe('pronunciation gym', () => {
   beforeEach(() => localStorage.clear());
@@ -8,7 +19,6 @@ describe('pronunciation gym', () => {
     expect(new Set(CONTRASTS.map((c) => c.id)).size).toBe(CONTRASTS.length);
     for (const c of CONTRASTS) {
       expect(c.pairs.length).toBeGreaterThanOrEqual(4);
-      expect(c.tips.length).toBeGreaterThan(0);
       for (const [a, b] of c.pairs) expect(a.toLowerCase()).not.toBe(b.toLowerCase());
     }
   });
@@ -36,5 +46,11 @@ describe('pronunciation gym', () => {
     expect(accuracyOf(stats, 'i-ee')).toBe(100);
     expect(loadStats()['i-ee']).toMatchObject({ correct: 16, total: 20 });
     expect(accuracyOf(stats, 'th-s')).toBeNull();
+  });
+
+  it('has a Gemini recording for every word (npm run generate:gym-audio)', () => {
+    const dir = path.resolve(__dirname, '../../public/audio/gym');
+    const missing = gymWords().filter((w) => !existsSync(path.join(dir, gymAudioFile(w))));
+    expect(missing).toEqual([]);
   });
 });

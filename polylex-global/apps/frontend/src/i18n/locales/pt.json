@@ -560,7 +560,6 @@
     "menu": "Academia de pronúncia",
     "menuSub": "Treine o ouvido",
     "intro": "Ouça uma palavra e escolha qual foi. Treinar o ouvido para os sons do inglês que mais se confundem é o caminho mais rápido para pronunciá-los bem.",
-    "noVoice": "Este dispositivo não tem voz de leitura, então os exercícios não tocam áudio. Tente o Chrome ou o Safari.",
     "startHere": "Comece aqui",
     "weakest": "Seu som mais fraco",
     "train": "Treinar 10 palavras",
@@ -576,9 +575,68 @@
     "resultGreat": "{{correct}}/{{total}}: seu ouvido já distingue esse par. Passe para outro.",
     "resultOk": "{{correct}}/{{total}}: quase lá. Mais uma rodada e fica firme.",
     "resultLow": "{{correct}}/{{total}}: por enquanto esses sons parecem iguais para você. Ouça cada par devagar e tente de novo.",
-    "howTo": "Como fazer o som",
+    "howTo": "Como dizer cada som",
     "again": "Treinar de novo",
-    "otherSounds": "Outros sons"
+    "otherSounds": "Outros sons",
+    "morePairs": "Ouça mais pares",
+    "hearSlow": "Ouvir \"{{word}}\" devagar",
+    "explain": {
+      "i-ee": {
+        "a": "\"i\" curto: rápido e relaxado, lábios soltos.",
+        "b": "\"i\" longo: estique o som, \"iii\", com os lábios abertos como num sorriso.",
+        "trick": "Ouça a duração: a palavra mais longa tem o \"i\" longo."
+      },
+      "th-s": {
+        "a": "\"th\": ponha a ponta da língua entre os dentes e sopre. Soa suave, como um sopro.",
+        "b": "\"s\" ou \"t\": a língua fica atrás dos dentes. \"s\" é um chiado agudo, \"t\" um estalo rápido.",
+        "trick": "Use um espelho: no \"th\" você vê a ponta da língua entre os dentes."
+      },
+      "dh-d": {
+        "a": "\"th\" sonoro: língua entre os dentes, com a voz ligada. Suave, dá para prolongar.",
+        "b": "\"d\": a língua toca atrás dos dentes de cima e solta.",
+        "trick": "Ouça: \"th\" é suave e prolongável, \"d\" é um estalo rápido."
+      },
+      "s-sh": {
+        "a": "\"s\": um chiado fino, agudo, como o \"s\" de \"sol\".",
+        "b": "\"sh\": projete os lábios como ao pedir silêncio, \"xiu\". Mais grave e cheio, como o \"ch\" de \"chá\".",
+        "trick": "O \"xiu\" de pedir silêncio é o \"sh\". O chiado fino é o \"s\"."
+      },
+      "l-r": {
+        "a": "\"l\": a ponta da língua toca logo atrás dos dentes de cima.",
+        "b": "\"r\": curve a língua para trás sem tocar em nada, lábios um pouco redondos. Sem vibrar.",
+        "trick": "\"l\" toca, \"r\" não toca em nada. O \"r\" soa mais redondo e escuro."
+      },
+      "finals": {
+        "a": "Final em p, t, k ou s: a palavra para curta e a vogal antes é rápida.",
+        "b": "Final em b, d, g ou z: a vogal antes é mais longa e o final tem voz, \"cab\" soa como \"ca-ab\".",
+        "trick": "Pista mais fácil: a palavra que soa mais longa termina em b, d, g ou z."
+      },
+      "ae-e": {
+        "a": "\"æ\": abra bem a boca como para \"a\", mas estique os lábios como para \"é\".",
+        "b": "\"e\": como o \"é\" de \"pé\", boca só meio aberta.",
+        "trick": "No \"æ\" o queixo desce bem mais, e o som fica mais aberto."
+      },
+      "v-b": {
+        "a": "\"v\": os dentes de cima encostam no lábio de baixo e vibram.",
+        "b": "\"b\" ou \"w\": os dois lábios se tocam e soltam (b), ou arredonde os lábios (w). Sem dentes no lábio.",
+        "trick": "Dente no lábio é \"v\". O \"v\" tem um zumbido leve, o \"b\" é um estalo."
+      },
+      "z-s": {
+        "a": "\"z\": como \"s\" mas zumbindo como uma abelha, \"zzz\". Toque a garganta para sentir.",
+        "b": "\"s\": só o ar chiando, sem vibrar a garganta.",
+        "trick": "A vogal antes do \"z\" também é mais longa: \"eyes\" é mais longo que \"ice\"."
+      },
+      "ch-sh": {
+        "a": "\"ch\": bloqueie o ar com a língua e solte um \"tch\" curto, como em \"tchau\".",
+        "b": "\"sh\": sem bloqueio, só um \"xiu\" suave e contínuo.",
+        "trick": "\"ch\" é uma explosão curta, \"sh\" é um sopro que dá para prolongar."
+      },
+      "u-oo": {
+        "a": "\"u\" curto: rápido, lábios só um pouco redondos.",
+        "b": "\"u\" longo: arredonde os lábios e estique, \"uuu\".",
+        "trick": "Ouça a duração: a palavra mais longa tem o \"u\" longo."
+      }
+    }
   },
   "videos": {
     "tapToUnmute": "Toque para ativar o som"

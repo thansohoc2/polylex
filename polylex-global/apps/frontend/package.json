@@ -25,6 +25,7 @@
     "cap:run:android": "npm run build:capacitor && npm run cap:sync && cap run android",
     "generate:pwa-icons": "pwa-assets-generator --config pwa-assets.config.ts",
     "generate:icons": "tsx scripts/generate-icons.ts",
+    "generate:gym-audio": "tsx scripts/generate-gym-audio.ts",
     "postinstall": "npm run patch:capacitor"
   },
   "dependencies": {

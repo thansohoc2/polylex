@@ -11,16 +11,47 @@ import {
   type Trial,
   accuracyOf,
   buildRound,
+  gymAudioUrl,
   loadStats,
   recommendContrast,
   recordRound,
 } from '@/utils/pronunciation-gym';
 
 const VOICE_LANG = 'en-US';
-const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
 
+// Recordings made with Gemini TTS ship with the app (public/audio/gym). One
+// element per word, kept warm so a tap plays at once.
+const players = new Map<string, HTMLAudioElement>();
+
+function player(word: string): HTMLAudioElement {
+  let audio = players.get(word);
+  if (!audio) {
+    audio = new Audio(gymAudioUrl(word));
+    audio.preload = 'auto';
+    players.set(word, audio);
+  }
+  return audio;
+}
+
+/** Start loading a round's words before they are needed. */
+function preload(trials: readonly Trial[]) {
+  for (const trial of trials) for (const word of trial.pair) player(word);
+}
+
+/** Device voice, only if a recording is missing or will not play. */
+function speakWithDevice(word: string, slow: boolean) {
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    speakText(word, VOICE_LANG, slow ? 0.7 : 0.9);
+  }
+}
+
+// Called from tap handlers: iOS only lets audio start from a user gesture.
 function say(word: string, slow = false) {
-  speakText(word, VOICE_LANG, slow ? 0.7 : 0.9);
+  for (const other of players.values()) if (!other.paused) other.pause();
+  const audio = player(word);
+  audio.playbackRate = slow ? 0.7 : 1;
+  audio.currentTime = 0;
+  audio.play().catch(() => speakWithDevice(word, slow));
 }
 
 function scoreColor(score: number | null): string {
@@ -38,6 +69,7 @@ export default function PronunciationGymPage() {
   // Speak inside the tap handler: iOS only allows speech started by a user gesture.
   const start = (contrast: Contrast) => {
     const trials = buildRound(contrast);
+    preload(trials);
     say(trials[0].pair[trials[0].answer]);
     setActive({ contrast, trials });
   };
@@ -71,12 +103,6 @@ export default function PronunciationGymPage() {
       <div className="space-y-5 px-4 pb-24 sm:px-6 lg:px-8">
         <p className="text-sm text-[var(--color-ink-2)]">{t('gym.intro')}</p>
 
-        {!canSpeak && (
-          <p role="alert" className="rounded-2xl bg-[var(--color-bad-soft)] px-4 py-3 text-sm text-[var(--color-ink)]">
-            {t('gym.noVoice')}
-          </p>
-        )}
-
         <section
           className="rounded-[var(--radius-card)] p-5 text-white shadow-coral"
           style={{ background: 'linear-gradient(135deg, var(--color-grape), var(--color-coral))' }}
@@ -91,7 +117,7 @@ export default function PronunciationGymPage() {
               .map(([a, b]) => `${a} – ${b}`)
               .join(' · ')}
           </p>
-          <Button className="mt-4" variant="secondary" fullWidth onClick={() => start(recommended)} disabled={!canSpeak}>
+          <Button className="mt-4" variant="secondary" fullWidth onClick={() => start(recommended)}>
             {t('gym.train')}
           </Button>
         </section>
@@ -106,7 +132,7 @@ export default function PronunciationGymPage() {
                   <button
                     type="button"
                     onClick={() => start(c)}
-                    disabled={!canSpeak}
+                   
                     className="press flex w-full items-center gap-3 rounded-[var(--radius-card)] bg-[var(--color-card)] p-3.5 text-left shadow-soft disabled:opacity-60"
                   >
                     <div className="min-w-0 flex-1">
@@ -177,6 +203,7 @@ function Drill({
 
   const restart = () => {
     const round = buildRound(contrast);
+    preload(round);
     say(round[0].pair[round[0].answer]);
     setTrials(round);
     setIndex(0);
@@ -184,14 +211,6 @@ function Drill({
     setCorrect(0);
     setDone(false);
   };
-
-  const tip = (
-    <ul className="space-y-1.5 text-sm text-[var(--color-ink-2)]">
-      {contrast.tips.map((key) => (
-        <li key={key}>💡 {t(`pronunciation.tips.${key}`)}</li>
-      ))}
-    </ul>
-  );
 
   if (done) {
     const score = Math.round((correct / trials.length) * 100);
@@ -211,9 +230,10 @@ function Drill({
         </section>
         <section className="space-y-3 rounded-[var(--radius-card)] bg-[var(--color-card)] p-4 shadow-soft">
           <p className="text-sm font-semibold text-[var(--color-ink)]">{t('gym.howTo')}</p>
-          {tip}
+          <SoundGuide contrast={contrast} pair={contrast.pairs[0]} />
+          <p className="pt-1 text-sm font-semibold text-[var(--color-ink)]">{t('gym.morePairs')}</p>
           <div className="flex flex-wrap gap-2">
-            {contrast.pairs.map(([a, b]) => (
+            {contrast.pairs.slice(1).map(([a, b]) => (
               <span key={a} className="flex items-center gap-1 text-sm">
                 <button type="button" className="press rounded-full bg-[var(--color-card-2)] px-3 py-1.5" onClick={() => say(a, true)}>
                   🔊 {a}
@@ -307,28 +327,42 @@ function Drill({
           <p className="font-display font-bold" style={{ color: answeredRight ? 'var(--color-ok)' : 'var(--color-bad)' }}>
             {answeredRight ? t('gym.right') : t('gym.wrong', { word: target })}
           </p>
-          {!answeredRight && (
-            <>
-              <div className="flex gap-2">
-                {trial.pair.map((word) => (
-                  <button
-                    key={word}
-                    type="button"
-                    className="press rounded-full bg-[var(--color-card-2)] px-3 py-1.5 text-sm"
-                    onClick={() => say(word, true)}
-                  >
-                    🔊 {word}
-                  </button>
-                ))}
-              </div>
-              {tip}
-            </>
-          )}
+          {!answeredRight && <SoundGuide contrast={contrast} pair={trial.pair} />}
           <Button fullWidth onClick={next}>
             {index + 1 >= trials.length ? t('gym.finish') : t('gym.next')}
           </Button>
         </section>
       )}
+    </div>
+  );
+}
+
+/**
+ * One row per word: a button to hear it slowly and, beside it, how its sound
+ * is made in plain words. Ends with a tip for telling the two apart by ear.
+ */
+function SoundGuide({ contrast, pair }: { contrast: Contrast; pair: readonly [string, string] }) {
+  const { t } = useTranslation();
+  return (
+    <div className="space-y-2">
+      {pair.map((word, i) => (
+        <div key={word} className="flex items-start gap-3 rounded-2xl bg-[var(--color-card-2)] p-3">
+          <button
+            type="button"
+            className="press shrink-0 rounded-full bg-[var(--color-card)] px-3 py-1.5 text-sm font-semibold text-[var(--color-ink)] shadow-soft"
+            onClick={() => say(word, true)}
+            aria-label={t('gym.hearSlow', { word })}
+          >
+            🔊 {word}
+          </button>
+          <p className="pt-1 text-sm leading-relaxed text-[var(--color-ink-2)]">
+            {t(`gym.explain.${contrast.id}.${i === 0 ? 'a' : 'b'}`)}
+          </p>
+        </div>
+      ))}
+      <p className="rounded-2xl bg-[var(--color-warn-soft)] px-3 py-2.5 text-sm leading-relaxed text-[var(--color-ink)]">
+        👂 {t(`gym.explain.${contrast.id}.trick`)}
+      </p>
     </div>
   );
 }

@@ -560,7 +560,6 @@
     "menu": "Gym phát âm",
     "menuSub": "Luyện tai nghe",
     "intro": "Nghe một từ rồi chọn đúng từ đó. Luyện tai phân biệt các âm tiếng Anh mà người Việt hay nhầm là cách nhanh nhất để bắt đầu nói đúng.",
-    "noVoice": "Thiết bị này không có giọng đọc nên không phát được âm thanh. Hãy thử Chrome hoặc Safari.",
     "startHere": "Bắt đầu từ đây",
     "weakest": "Âm bạn yếu nhất",
     "train": "Luyện 10 từ",
@@ -576,9 +575,68 @@
     "resultGreat": "{{correct}}/{{total}}: tai bạn đã phân biệt được cặp này. Chuyển sang cặp khác nhé.",
     "resultOk": "{{correct}}/{{total}}: sắp được rồi. Thêm một lượt nữa là chắc.",
     "resultLow": "{{correct}}/{{total}}: hai âm này hiện nghe còn giống nhau với bạn. Nghe chậm từng cặp rồi thử lại nhé.",
-    "howTo": "Cách phát âm",
+    "howTo": "Cách đọc hai âm",
     "again": "Luyện lại",
-    "otherSounds": "Âm khác"
+    "otherSounds": "Âm khác",
+    "morePairs": "Nghe thêm các cặp khác",
+    "hearSlow": "Nghe chậm \"{{word}}\"",
+    "explain": {
+      "i-ee": {
+        "a": "\"i\" ngắn: đọc nhanh và gọn, miệng thả lỏng, giống \"i\" trong \"ít\".",
+        "b": "\"i\" dài: kéo dài \"iii\", môi kéo sang hai bên như đang cười.",
+        "trick": "Mẹo nghe: từ nào kéo dài hơn là \"i\" dài."
+      },
+      "th-s": {
+        "a": "\"th\": thè đầu lưỡi ra giữa hai hàm răng rồi thổi hơi. Tiếng nghe mềm như gió, không sắc.",
+        "b": "\"s\" hoặc \"t\": lưỡi giấu sau răng. \"s\" xì sắc như \"x\" trong \"xa\", \"t\" là một tiếng bật gọn.",
+        "trick": "Mẹo: soi gương khi nói \"th\", phải thấy đầu lưỡi ló ra giữa hai hàm răng."
+      },
+      "dh-d": {
+        "a": "\"th\" có tiếng: thè đầu lưỡi ra giữa hai hàm răng và phát ra tiếng, nghe êm và kéo được.",
+        "b": "\"d\": lưỡi chạm sau răng trên rồi bật ra, gần giống \"đ\" tiếng Việt.",
+        "trick": "Mẹo nghe: \"th\" nghe êm và kéo dài được, \"d\" là một tiếng bật gọn."
+      },
+      "s-sh": {
+        "a": "\"s\": giống \"x\" trong \"xa\", tiếng xì nhỏ, sắc và cao.",
+        "b": "\"sh\": chu môi ra trước như khi \"suỵt\" bảo người khác im lặng. Tiếng trầm và dày hơn.",
+        "trick": "Mẹo: tiếng \"suỵt\" chính là \"sh\". Tiếng xì nhỏ và cao là \"s\"."
+      },
+      "l-r": {
+        "a": "\"l\": giống \"l\" tiếng Việt, đầu lưỡi chạm lên phía sau răng trên.",
+        "b": "\"r\": cong lưỡi ra sau, lưỡi không chạm vào đâu, môi hơi tròn. Không rung lưỡi như \"r\" tiếng Việt.",
+        "trick": "Mẹo: \"l\" thì lưỡi chạm lên trên, \"r\" thì lưỡi không chạm gì. \"r\" nghe tròn và hơi ồm."
+      },
+      "finals": {
+        "a": "Âm cuối p, t, k, s: dừng gọn, phần trước đọc ngắn, giống \"cáp\", \"bét\", \"bắc\".",
+        "b": "Âm cuối b, d, g, z: phần trước kéo dài hơn, cuối từ có tiếng nhẹ, ví dụ \"cab\" nghe như \"ca-ab\".",
+        "trick": "Mẹo nghe dễ nhất: từ nào nghe dài hơn là từ kết thúc bằng b, d, g hoặc z."
+      },
+      "ae-e": {
+        "a": "\"æ\": há miệng thật to như đọc \"a\" nhưng kéo môi sang hai bên như đọc \"e\". Nghe giống \"e\" pha \"a\".",
+        "b": "\"e\": giống \"e\" trong \"em\", miệng chỉ mở vừa.",
+        "trick": "Mẹo: đọc \"æ\" thì cằm hạ thấp hơn hẳn, nghe rộng và \"bè\" hơn."
+      },
+      "v-b": {
+        "a": "\"v\": răng trên chạm nhẹ môi dưới rồi phát ra tiếng, môi dưới hơi rung.",
+        "b": "\"b\" hoặc \"w\": hai môi chạm nhau rồi bật ra (b), hoặc chu tròn môi (w). Răng không chạm môi.",
+        "trick": "Mẹo: có răng chạm môi là \"v\". Nghe \"v\" có tiếng rè nhẹ, còn \"b\" là một tiếng bật."
+      },
+      "z-s": {
+        "a": "\"z\": như \"s\" nhưng có tiếng rung, như tiếng ong bay \"zzz\". Đặt tay lên cổ sẽ thấy rung.",
+        "b": "\"s\": chỉ có tiếng xì của hơi, cổ không rung, giống \"x\" trong \"xa\".",
+        "trick": "Mẹo nghe: phần trước \"z\" cũng dài hơn, \"eyes\" kéo dài hơn \"ice\"."
+      },
+      "ch-sh": {
+        "a": "\"ch\": lưỡi chặn hơi rồi bật ra một tiếng \"tch\" ngắn, như tiếng hắt xì.",
+        "b": "\"sh\": không chặn, chỉ thổi hơi êm và đều như \"suỵt\".",
+        "trick": "Mẹo: \"ch\" là một tiếng nổ ngắn, \"sh\" là tiếng gió kéo dài được."
+      },
+      "u-oo": {
+        "a": "\"u\" ngắn: đọc nhanh và gọn, môi chỉ hơi tròn, nghe gần giữa \"ư\" và \"u\".",
+        "b": "\"u\" dài: chu tròn môi và kéo dài \"uuu\".",
+        "trick": "Mẹo nghe: từ nào kéo dài hơn là \"u\" dài."
+      }
+    }
   },
   "videos": {
     "tapToUnmute": "Bấm để bật tiếng"

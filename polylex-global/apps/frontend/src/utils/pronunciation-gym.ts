@@ -4,28 +4,14 @@
  * pair and pick which one it was; hearing the difference comes before saying it.
  */
 
-/** Key under pronunciation.tips.* with how to make the sound. */
-export type TipKey =
-  | 'shortI'
-  | 'longI'
-  | 'l'
-  | 'thVoiceless'
-  | 'thVoiced'
-  | 'sh'
-  | 'r'
-  | 'finalConsonant'
-  | 'ae'
-  | 'v'
-  | 'z'
-  | 'ch'
-  | 'shortU';
-
 export interface Contrast {
   id: string;
   /** IPA shown to the learner, e.g. "/ɪ/ – /iː/". */
   sounds: string;
-  /** How to make each sound of the contrast. */
-  tips: readonly TipKey[];
+  /**
+   * Pairs keep the same order: the first word always has the first sound.
+   * gym.explain.<id>.a / .b describe each side in plain words, .trick how to hear it.
+   */
   pairs: readonly (readonly [string, string])[];
 }
 
@@ -33,70 +19,74 @@ export const CONTRASTS: readonly Contrast[] = [
   {
     id: 'i-ee',
     sounds: '/ɪ/ – /iː/',
-    tips: ['shortI', 'longI'],
     pairs: [['ship', 'sheep'], ['bit', 'beat'], ['live', 'leave'], ['fill', 'feel'], ['sit', 'seat'], ['chip', 'cheap']],
   },
   {
     id: 'th-s',
     sounds: '/θ/ – /s/ /t/',
-    tips: ['thVoiceless'],
     pairs: [['think', 'sink'], ['thick', 'sick'], ['thank', 'tank'], ['three', 'tree'], ['path', 'pass'], ['mouth', 'mouse']],
   },
   {
     id: 'dh-d',
     sounds: '/ð/ – /d/',
-    tips: ['thVoiced'],
     pairs: [['they', 'day'], ['then', 'den'], ['those', 'doze'], ['breathe', 'breed'], ['though', 'dough']],
   },
   {
     id: 's-sh',
     sounds: '/s/ – /ʃ/',
-    tips: ['sh'],
     pairs: [['see', 'she'], ['sip', 'ship'], ['sell', 'shell'], ['save', 'shave'], ['seat', 'sheet'], ['mass', 'mash']],
   },
   {
     id: 'l-r',
     sounds: '/l/ – /r/',
-    tips: ['l', 'r'],
     pairs: [['light', 'right'], ['lead', 'read'], ['long', 'wrong'], ['collect', 'correct'], ['glass', 'grass'], ['fly', 'fry']],
   },
   {
     id: 'finals',
     sounds: '-p -t -k -d -z',
-    tips: ['finalConsonant'],
-    pairs: [['cap', 'cab'], ['bet', 'bed'], ['back', 'bag'], ['rice', 'rise'], ['cart', 'card'], ['cat', 'cap']],
+    pairs: [['cap', 'cab'], ['bet', 'bed'], ['back', 'bag'], ['rice', 'rise'], ['cart', 'card'], ['bat', 'bad']],
   },
   {
     id: 'ae-e',
     sounds: '/æ/ – /e/',
-    tips: ['ae'],
     pairs: [['bad', 'bed'], ['man', 'men'], ['sat', 'set'], ['bag', 'beg'], ['pan', 'pen'], ['had', 'head']],
   },
   {
     id: 'v-b',
     sounds: '/v/ – /b/ /w/',
-    tips: ['v'],
     pairs: [['very', 'berry'], ['vote', 'boat'], ['van', 'ban'], ['vest', 'best'], ['vine', 'wine']],
   },
   {
     id: 'z-s',
     sounds: '/z/ – /s/',
-    tips: ['z'],
     pairs: [['zoo', 'sue'], ['zip', 'sip'], ['prize', 'price'], ['eyes', 'ice'], ['buzz', 'bus']],
   },
   {
     id: 'ch-sh',
     sounds: '/tʃ/ – /ʃ/',
-    tips: ['ch', 'sh'],
     pairs: [['chair', 'share'], ['cheap', 'sheep'], ['watch', 'wash'], ['catch', 'cash'], ['chop', 'shop']],
   },
   {
     id: 'u-oo',
     sounds: '/ʊ/ – /uː/',
-    tips: ['shortU'],
     pairs: [['full', 'fool'], ['pull', 'pool'], ['look', 'Luke'], ['soot', 'suit']],
   },
 ];
+
+/** Every word used in the drills, each once. */
+export function gymWords(contrasts: readonly Contrast[] = CONTRASTS): string[] {
+  return [...new Set(contrasts.flatMap((c) => c.pairs.flat()))];
+}
+
+/** File name of a word's recording under public/audio/gym/. */
+export function gymAudioFile(word: string): string {
+  return `${word.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.mp3`;
+}
+
+/** URL of a word's recording, made with Gemini TTS by scripts/generate-gym-audio.ts. */
+export function gymAudioUrl(word: string): string {
+  return `${import.meta.env.BASE_URL ?? '/'}audio/gym/${gymAudioFile(word)}`;
+}
 
 export interface Trial {
   pair: readonly [string, string];
