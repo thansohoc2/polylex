@@ -20,7 +20,10 @@ export type AnalyticsEvent =
   | 'quota_exceeded'
   | 'paywall_viewed'
   | 'upgrade_clicked'
-  | 'pronunciation_assessed';
+  | 'pronunciation_assessed'
+  | 'invite_shared'
+  | 'referral_redeemed'
+  | 'pronunciation_gym_round';
 
 type Primitive = string | number | boolean | null;
 export type AnalyticsProps = Record<string, Primitive>;

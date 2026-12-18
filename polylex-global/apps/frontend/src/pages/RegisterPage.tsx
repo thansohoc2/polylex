@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import toast from 'react-hot-toast';
+import { captureReferralFromUrl, pendingReferralCode, redeemPendingReferral } from '@/lib/referral';
 import { track } from '@/lib/analytics';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -22,6 +24,10 @@ export default function RegisterPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [guestLoading, setGuestLoading] = useState(false);
+  const [invited] = useState(() => {
+    captureReferralFromUrl();
+    return !!pendingReferralCode();
+  });
   const { setTokens, setUser } = useAuthStore();
   const navigate = useNavigate();
 
@@ -47,6 +53,11 @@ export default function RegisterPage() {
       const tokens = await authApi.register({ ...form, timezone });
       setTokens(tokens);
       track('signup_completed', { method: 'email' });
+      const rewardDays = await redeemPendingReferral();
+      if (rewardDays) {
+        track('referral_redeemed', { source: 'link' });
+        toast.success(t('invite.redeemed', { days: rewardDays }));
+      }
       const user = await userApi.getMe();
       setUser(user);
       navigate('/roadmap');
@@ -92,6 +103,15 @@ export default function RegisterPage() {
           <h1 className="text-h1 text-[var(--color-ink)]">{t('auth.createAccount')}</h1>
           <p className="text-[var(--color-ink-3)] text-sm mt-1">{t('auth.createAccountSubtitle')}</p>
         </div>
+
+        {invited && (
+          <div
+            role="status"
+            className="mb-6 rounded-2xl border border-[var(--color-ok)] bg-[var(--color-ok-soft)] px-4 py-3 text-sm font-semibold text-[var(--color-ink)]"
+          >
+            🎁 {t('invite.registerBanner', { days: 7 })}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (

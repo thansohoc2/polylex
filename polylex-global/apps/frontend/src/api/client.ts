@@ -16,7 +16,7 @@ import {
 } from '../../../../packages/shared-types/src/index.ts';
 import { useAuthStore } from '@/store/auth.store';
 import { usePaywallStore } from '@/store/paywall.store';
-import { createBillingApi, isQuotaExceeded } from './billing';
+import { createBillingApi, createReferralApi, isQuotaExceeded } from './billing';
 import { track } from '@/lib/analytics';
 
 // In dev (Vite proxy) leave empty → relative '/api/v1'.
@@ -54,6 +54,7 @@ apiClient.interceptors.response.use(undefined, (error) => {
 });
 
 export const billingApi = createBillingApi(apiClient);
+export const referralApi = createReferralApi(apiClient);
 
 // ─── Auth endpoints ───────────────────────────────────────────────────────────
 

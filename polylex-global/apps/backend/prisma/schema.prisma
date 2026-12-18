@@ -94,6 +94,9 @@ model User {
   planExpiresAt    DateTime?    @map("plan_expires_at") // null with PRO = lifetime / manual grant
   planSource       String?      @map("plan_source") // revenuecat | manual | zalopay | ...
   planProductId    String?      @map("plan_product_id")
+  referralCode     String?      @unique @map("referral_code")
+  referredById     String?      @map("referred_by_id")
+  referredAt       DateTime?    @map("referred_at")
 
   organization     Organization?       @relation(fields: [organizationId], references: [id])
   nativeLanguage   Language?           @relation("NativeLanguage", fields: [nativeLanguageId], references: [id])
@@ -108,8 +111,11 @@ model User {
   userPaths        UserPath[]
   socialAccounts   SocialAccount[]
   usageCounters    UsageCounter[]
+  referredBy       User?        @relation("Referrals", fields: [referredById], references: [id], onDelete: SetNull)
+  referrals        User[]       @relation("Referrals")
 
   @@index([organizationId])
+  @@index([referredById, referredAt])
   @@map("users")
 }
 

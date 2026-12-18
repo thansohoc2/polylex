@@ -23,6 +23,8 @@ import PrivacyPolicyPage from '@/pages/PrivacyPolicyPage';
 import SupportPage from '@/pages/SupportPage';
 import { QuickNoteProvider } from '@/contexts/QuickNoteContext';
 import PlanPage from '@/pages/PlanPage';
+import InvitePage from '@/pages/InvitePage';
+import { captureReferralFromUrl } from '@/lib/referral';
 import PaywallSheet from '@/components/billing/PaywallSheet';
 import { identify, track } from '@/lib/analytics';
 
@@ -58,6 +60,7 @@ export default function App() {
 
   useEffect(() => {
     track('app_opened');
+    captureReferralFromUrl();
   }, []);
   const [isBootstrapping, setIsBootstrapping] = useState(true);
   // Wait for Zustand persist to rehydrate from localStorage before deciding
@@ -150,6 +153,7 @@ export default function App() {
             <Route path="quick-notes" element={<LibraryPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="plan" element={<PlanPage />} />
+            <Route path="invite" element={<InvitePage />} />
             <Route path="dialogue/:pathStageId" element={<DialoguePage />} />
             <Route path="videos" element={<VideosHubPage />} />
             <Route path="videos/:pathStageId" element={<VideosPage />} />

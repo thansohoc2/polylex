@@ -45,3 +45,23 @@ export function createBillingApi(client: AxiosInstance) {
     getMine: () => client.get<EntitlementSummary>('/billing/me').then((r) => r.data),
   };
 }
+
+export interface ReferralSummary {
+  code: string | null;
+  rewardDays: number;
+  invitedCount: number;
+  canRedeem: boolean;
+  redeemedCode: boolean;
+}
+
+export interface RedeemResult {
+  rewardDays: number;
+  referrerRewarded: boolean;
+}
+
+export function createReferralApi(client: AxiosInstance) {
+  return {
+    getMine: () => client.get<ReferralSummary>('/billing/referrals/me').then((r) => r.data),
+    redeem: (code: string) => client.post<RedeemResult>('/billing/referrals/redeem', { code }).then((r) => r.data),
+  };
+}

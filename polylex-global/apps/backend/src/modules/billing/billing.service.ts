@@ -6,7 +6,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { timingSafeEqual } from 'crypto';
+import { randomUUID, timingSafeEqual } from 'crypto';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 
@@ -178,33 +178,59 @@ export class BillingService {
     });
     if (!user) throw new NotFoundException('User not found');
 
+    const { planExpiresAt } = await this.extendPro(user.id, params.days, params.source, {
+      provider: 'manual',
+      type: 'MANUAL_GRANT',
+      payload: { days: params.days, source: params.source, grantedBy: params.grantedBy },
+    });
+
+    return { userId: user.id, email: user.email, plan: 'PRO', planExpiresAt };
+  }
+
+  /**
+   * Adds `days` of PRO on top of any active access (or lifetime when null),
+   * and records a billing event. A lifetime PRO is never shortened.
+   */
+  async extendPro(
+    userId: string,
+    days: number | null,
+    source: string,
+    event: { provider: string; type: string; payload: Prisma.InputJsonValue },
+  ): Promise<{ planExpiresAt: Date | null }> {
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { plan: true, planExpiresAt: true },
+    });
     const now = new Date();
+    const isLifetime = user.plan === 'PRO' && user.planExpiresAt === null;
+
     let planExpiresAt: Date | null = null;
-    if (params.days !== null) {
-      // Extend from the later of now / current expiry so grants stack.
+    if (days !== null && !isLifetime) {
       const base =
-        user.plan === 'PRO' && user.planExpiresAt && user.planExpiresAt > now
-          ? user.planExpiresAt
-          : now;
-      planExpiresAt = new Date(base.getTime() + params.days * 86_400_000);
+        user.plan === 'PRO' && user.planExpiresAt && user.planExpiresAt > now ? user.planExpiresAt : now;
+      planExpiresAt = new Date(base.getTime() + days * 86_400_000);
     }
 
     await this.prisma.$transaction([
-      this.prisma.user.update({
-        where: { id: user.id },
-        data: { plan: 'PRO', planExpiresAt, planSource: params.source, planProductId: null },
-      }),
+      ...(isLifetime
+        ? []
+        : [
+            this.prisma.user.update({
+              where: { id: userId },
+              data: { plan: 'PRO', planExpiresAt, planSource: source, planProductId: null },
+            }),
+          ]),
       this.prisma.billingEvent.create({
         data: {
-          provider: 'manual',
-          eventId: `manual-${user.id}-${now.getTime()}`,
-          type: 'MANUAL_GRANT',
-          userId: user.id,
-          payload: { days: params.days, source: params.source, grantedBy: params.grantedBy },
+          provider: event.provider,
+          eventId: `${event.type.toLowerCase()}-${userId}-${randomUUID()}`,
+          type: event.type,
+          userId,
+          payload: event.payload,
         },
       }),
     ]);
 
-    return { userId: user.id, email: user.email, plan: 'PRO', planExpiresAt };
+    return { planExpiresAt };
   }
 }

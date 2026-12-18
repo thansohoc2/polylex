@@ -523,5 +523,35 @@
       "er": "Língua recuada e levemente curvada, lábios relaxados, sustente (bird, work, her).",
       "finalConsonant": "Não engula o som final. Termine a palavra com clareza: cat termina em 't', cap em 'p', cab em 'b'."
     }
+  },
+  "invite": {
+    "menu": "Convidar amigos",
+    "title": "Convidar amigos",
+    "headline": "Dê {{days}} dias de Pro, ganhe {{days}} dias",
+    "subline": "Quando um amigo se cadastra com o seu link, vocês dois ganham Pro grátis.",
+    "invitedCount_one": "{{count}} amigo entrou com o seu código",
+    "invitedCount_other": "{{count}} amigos entraram com o seu código",
+    "yourCode": "Seu código de convite",
+    "share": "Compartilhar link",
+    "copyLink": "Copiar link",
+    "copied": "Link copiado",
+    "copyFailed": "Não foi possível copiar. Compartilhe o código.",
+    "shareText": "Estou aprendendo vocabulário com o PolyLex. Cadastre-se pelo meu link e nós dois ganhamos {{days}} dias de Pro grátis:",
+    "guestHint": "Crie uma conta grátis para ter seu próprio código.",
+    "haveCode": "Recebeu um código de um amigo?",
+    "apply": "Aplicar código",
+    "redeemed": "Código aplicado: {{days}} dias de Pro liberados 🎉",
+    "loadFailed": "Não foi possível carregar seus convites. Tente mais tarde.",
+    "paywallOption": "Ou convide um amigo: vocês dois ganham 7 dias de Pro",
+    "terms": "Códigos valem para contas criadas nos últimos 14 dias. Um código por conta. Recompensas limitadas a 10 por mês.",
+    "errors": {
+      "INVALID_REFERRAL_CODE": "Esse código não existe. Confira e tente de novo.",
+      "REFERRAL_ALREADY_REDEEMED": "Você já usou um código de convite.",
+      "REFERRAL_WINDOW_EXPIRED": "Códigos de convite valem só para contas novas.",
+      "CANNOT_REFER_SELF": "Você não pode usar seu próprio código.",
+      "REFERRAL_REQUIRES_ACCOUNT": "Crie uma conta antes de usar um código.",
+      "UNKNOWN": "Algo deu errado. Tente de novo."
+    },
+    "registerBanner": "Você foi convidado! Cadastre-se e ganhe {{days}} dias de Pro grátis."
   }
 }

@@ -523,5 +523,35 @@
       "er": "Tongue pulled back and curled slightly, lips relaxed, hold it (bird, work, her).",
       "finalConsonant": "Don't drop the last sound. Finish the word clearly: cat ends with 't', cap with 'p', cab with 'b'."
     }
+  },
+  "invite": {
+    "menu": "Invite friends",
+    "title": "Invite friends",
+    "headline": "Give {{days}} days of Pro, get {{days}} days",
+    "subline": "When a friend signs up with your link, you both get Pro free.",
+    "invitedCount_one": "{{count}} friend joined with your code",
+    "invitedCount_other": "{{count}} friends joined with your code",
+    "yourCode": "Your invite code",
+    "share": "Share invite link",
+    "copyLink": "Copy link",
+    "copied": "Link copied",
+    "copyFailed": "Could not copy. Share your code instead.",
+    "shareText": "I'm learning vocabulary with PolyLex. Sign up with my link and we both get {{days}} days of Pro free:",
+    "guestHint": "Create a free account to get your own invite code.",
+    "haveCode": "Got a code from a friend?",
+    "apply": "Apply code",
+    "redeemed": "Code applied: {{days}} days of Pro unlocked 🎉",
+    "loadFailed": "Could not load your invite info. Try again later.",
+    "paywallOption": "Or invite a friend: you both get 7 days of Pro",
+    "terms": "Codes work for accounts created in the last 14 days. One code per account. Referral rewards are limited to 10 per month.",
+    "errors": {
+      "INVALID_REFERRAL_CODE": "That code doesn't exist. Check it and try again.",
+      "REFERRAL_ALREADY_REDEEMED": "You've already used an invite code.",
+      "REFERRAL_WINDOW_EXPIRED": "Invite codes only work for new accounts.",
+      "CANNOT_REFER_SELF": "You can't use your own code.",
+      "REFERRAL_REQUIRES_ACCOUNT": "Create an account first to use a code.",
+      "UNKNOWN": "Something went wrong. Try again."
+    },
+    "registerBanner": "You were invited! Sign up to get {{days}} days of Pro free."
   }
 }

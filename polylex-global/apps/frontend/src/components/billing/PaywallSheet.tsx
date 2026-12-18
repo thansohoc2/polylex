@@ -81,6 +81,19 @@ export default function PaywallSheet() {
           </Button>
         )}
 
+        {!isGuest && (
+          <button
+            type="button"
+            onClick={() => {
+              close();
+              navigate('/invite');
+            }}
+            className="press w-full rounded-2xl border border-[var(--color-line)] px-4 py-3 text-sm font-semibold text-[var(--color-ink)]"
+          >
+            🎁 {t('invite.paywallOption')}
+          </button>
+        )}
+
         <p className="text-center text-xs text-[var(--color-ink-3)]">{t('billing.freeReminder')}</p>
       </div>
     </BottomSheet>

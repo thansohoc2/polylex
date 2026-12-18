@@ -523,5 +523,35 @@
       "er": "Lưỡi lùi và cong nhẹ, môi thả lỏng, giữ hơi (bird, work, her). Không đọc thành 'ơ' ngắn.",
       "finalConsonant": "Đừng nuốt âm cuối, lỗi phổ biến nhất của người Việt. Kết thúc rõ: cat có 't', cap có 'p', cab có 'b'."
     }
+  },
+  "invite": {
+    "menu": "Mời bạn bè",
+    "title": "Mời bạn bè",
+    "headline": "Tặng {{days}} ngày Pro, nhận {{days}} ngày",
+    "subline": "Khi bạn bè đăng ký bằng link của bạn, cả hai cùng được Pro miễn phí.",
+    "invitedCount_one": "{{count}} người bạn đã tham gia bằng mã của bạn",
+    "invitedCount_other": "{{count}} người bạn đã tham gia bằng mã của bạn",
+    "yourCode": "Mã mời của bạn",
+    "share": "Chia sẻ link mời",
+    "copyLink": "Sao chép link",
+    "copied": "Đã sao chép link",
+    "copyFailed": "Không sao chép được. Hãy gửi mã cho bạn bè.",
+    "shareText": "Mình đang học từ vựng với PolyLex. Đăng ký qua link của mình để cả hai cùng nhận {{days}} ngày Pro miễn phí:",
+    "guestHint": "Tạo tài khoản miễn phí để có mã mời riêng.",
+    "haveCode": "Bạn có mã từ bạn bè?",
+    "apply": "Áp dụng mã",
+    "redeemed": "Đã áp dụng mã: mở khóa {{days}} ngày Pro 🎉",
+    "loadFailed": "Không tải được thông tin mời. Thử lại sau nhé.",
+    "paywallOption": "Hoặc mời bạn bè: cả hai cùng nhận 7 ngày Pro",
+    "terms": "Mã chỉ dùng cho tài khoản tạo trong 14 ngày gần đây. Mỗi tài khoản dùng một mã. Phần thưởng giới thiệu tối đa 10 lần mỗi tháng.",
+    "errors": {
+      "INVALID_REFERRAL_CODE": "Mã không tồn tại. Kiểm tra lại nhé.",
+      "REFERRAL_ALREADY_REDEEMED": "Bạn đã dùng một mã mời rồi.",
+      "REFERRAL_WINDOW_EXPIRED": "Mã mời chỉ dùng cho tài khoản mới.",
+      "CANNOT_REFER_SELF": "Bạn không thể dùng mã của chính mình.",
+      "REFERRAL_REQUIRES_ACCOUNT": "Hãy tạo tài khoản trước khi dùng mã.",
+      "UNKNOWN": "Có lỗi xảy ra. Thử lại nhé."
+    },
+    "registerBanner": "Bạn được mời! Đăng ký để nhận {{days}} ngày Pro miễn phí."
   }
 }
