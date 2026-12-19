@@ -144,7 +144,7 @@ Frontend (biến build):
 | `VITE_PRO_CHECKOUT_URL` | Link thanh toán web. Để trống thì dùng luồng liên hệ và chuyển khoản. |
 | `VITE_PRO_PRICE_MONTHLY`, `VITE_PRO_PRICE_YEARLY` | Giá hiển thị (mặc định `79.000đ` / `499.000đ`). |
 | `VITE_POSTHOG_KEY`, `VITE_POSTHOG_HOST` | Bật đo lường. |
-| `VITE_PUBLIC_WEB_URL` | Domain dùng trong link mời. Mặc định là domain đang chạy, hoặc `https://ebms.store` trên app native. |
+| `VITE_PUBLIC_WEB_URL` | Domain dùng trong link mời. Mặc định là domain đang chạy, hoặc `https://vocafree.com` trên app native. |
 
 ## 4. Đã kiểm tra
 

@@ -30,7 +30,8 @@ export default defineConfig({
           {
             urlPattern:
               ({ url }) =>
-                url.hostname === 'ebms.store' && url.pathname.startsWith('/api/'),
+                (url.hostname === 'vocafree.com' || url.hostname === 'www.vocafree.com') &&
+                url.pathname.startsWith('/api/'),
             handler: 'NetworkFirst',
             options: {
               cacheName: 'api-prod-cache',
@@ -39,7 +40,7 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: ({ url }) => url.hostname === 'media.ebms.store',
+            urlPattern: ({ url }) => url.hostname === 'media.vocafree.com',
             handler: 'CacheFirst',
             options: {
               cacheName: 'audio-cache',

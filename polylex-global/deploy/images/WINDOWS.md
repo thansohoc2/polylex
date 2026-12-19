@@ -113,15 +113,15 @@ dữ liệu sẽ tách thành hai database khác nhau.
 
 ## 8. Đưa ra Internet
 
-Bản web đã build sẵn gọi API ở `https://ebms.store/api/v1`. Vì vậy, tên miền
-`ebms.store` phải trỏ về máy Windows này thì trang mới dùng được dữ liệu của máy này.
+Bản web đã build sẵn gọi API ở `https://vocafree.com/api/v1`. Vì vậy, tên miền
+`vocafree.com` phải trỏ về máy Windows này thì trang mới dùng được dữ liệu của máy này.
 
 Cách khuyên dùng là **Cloudflare Tunnel** (cài `cloudflared` trên Windows). Cách này:
 - không cần mở port trên router;
 - có HTTPS sẵn;
 - vẫn chạy được khi nhà mạng đổi IP.
 
-Tạo tunnel cho `ebms.store` trỏ tới `http://localhost:8002`. Frontend tự chuyển
+Tạo tunnel cho `vocafree.com` trỏ tới `http://localhost:8002`. Frontend tự chuyển
 `/api` sang backend.
 
 Muốn dùng tên miền khác: sửa `VITE_API_BASE_URL` trong

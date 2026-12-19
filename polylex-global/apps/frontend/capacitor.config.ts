@@ -28,7 +28,7 @@ const config: CapacitorConfig = {
     },
   },
   server: {
-    //hostname: 'ebms.store',
+    //hostname: 'vocafree.com',
     androidScheme: 'https',
     iosScheme: 'https',
   },

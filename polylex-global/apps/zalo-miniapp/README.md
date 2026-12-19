@@ -12,17 +12,17 @@ Mini App channel for PolyLex running in Zalo environment.
 Create `.env` in this folder:
 
 ```bash
-VITE_API_BASE_URL=https://ebms.store/api/v1
+VITE_API_BASE_URL=https://vocafree.com/api/v1
 ```
 
 For local development, create `.env.development`:
 
 ```bash
 VITE_API_BASE_URL=/api/v1
-VITE_API_PROXY_TARGET=https://ebms.store
+VITE_API_PROXY_TARGET=https://vocafree.com
 ```
 
-Dev server proxies `/api/*` to `VITE_API_PROXY_TARGET` (default: `https://ebms.store`).
+Dev server proxies `/api/*` to `VITE_API_PROXY_TARGET` (default: `https://vocafree.com`).
 
 To switch back to local backend, set:
 

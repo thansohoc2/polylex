@@ -1,6 +1,10 @@
+# Host Nginx in front of the PolyLex containers (frontend on 8002, backend on 8001).
+# Copy to /etc/nginx/sites-available/polylex, link it into sites-enabled, then
+# run certbot (last lines). The frontend container proxies /api to the backend.
 server {
     listen 80;
-    server_name ebms.store;
+    server_name vocafree.com www.vocafree.com;
+    client_max_body_size 10m;
 
     location / {
         proxy_pass http://127.0.0.1:8002;
@@ -13,7 +17,8 @@ server {
 
 server {
     listen 80;
-    server_name api.ebms.store;
+    server_name api.vocafree.com;
+    client_max_body_size 10m;
 
     location / {
         proxy_pass http://127.0.0.1:8001;
@@ -24,6 +29,4 @@ server {
     }
 }
 
-sudo certbot --nginx \
-  -d ebms.store \
-  -d api.ebms.store
+# sudo certbot --nginx -d vocafree.com -d www.vocafree.com -d api.vocafree.com --redirect
